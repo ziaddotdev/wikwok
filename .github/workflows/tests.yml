@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       # The runner image already carries the Android SDK, so this uses it as it is.
       # The setup-android action is deliberately not used: it runs `sdkmanager tools`,
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Android SDK
         run: |
@@ -139,7 +139,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Android SDK
         run: |
