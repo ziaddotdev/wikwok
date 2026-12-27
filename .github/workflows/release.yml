@@ -1,0 +1,188 @@
+name: Release
+
+# Builds the release APK from the commit the tag points at, signs it with the project's own
+# keystore and publishes it as a GitHub release.
+#
+# Push a v* tag on a commit whose versionName already matches the tag, e.g. tag v1.0 on a
+# commit where app/build.gradle.kts says versionName = "1.0". The version is bumped in a
+# commit first, the same way loaders-media-collector does it, so the tag can never point at
+# code the APK was not built from.
+#
+# Needs three repository secrets, the same three loaders-media-collector uses:
+#   KEYSTORE_BASE64   the keystore file, base64-encoded
+#   STORE_PASSWORD    the keystore password
+#   KEY_PASSWORD      the key password
+# The key alias is not a secret: app/build.gradle.kts hardcodes it as "upload", and the step
+# below renames whatever alias the keystore holds to "upload" so the build signs with the key
+# that is really there.
+#
+# Without those secrets the job stops with a plain message instead of building an unsigned or
+# debug-signed APK.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  # Nothing is published from code whose tests fail.
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      - name: Throwaway debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: App unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+
+  release:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      # A clear message beats a Gradle stack trace half a build later.
+      - name: Check the signing secrets are set
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KEYSTORE_BASE64" ] && missing="$missing KEYSTORE_BASE64"
+          [ -z "$STORE_PASSWORD" ] && missing="$missing STORE_PASSWORD"
+          [ -z "$KEY_PASSWORD" ] && missing="$missing KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Repository secrets are missing:$missing"
+            echo "Add them under Settings -> Secrets and variables -> Actions:"
+            echo "  KEYSTORE_BASE64  base64 of the keystore file (base64 -w0 upload-key.jks)"
+            echo "  STORE_PASSWORD   the keystore password"
+            echo "  KEY_PASSWORD     the key password"
+            echo "Nothing was built and nothing was published."
+            exit 1
+          fi
+
+      - name: Refuse a tag that is not the version in the build file
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! grep -q "versionName = \"$VERSION\"" app/build.gradle.kts; then
+            echo "::error::app/build.gradle.kts does not declare versionName = \"$VERSION\"."
+            echo "Bump versionName and versionCode in a commit, tag that commit, then run this again."
+            grep -n "versionName\|versionCode" app/build.gradle.kts
+            exit 1
+          fi
+          echo "tag $GITHUB_REF_NAME matches versionName \"$VERSION\""
+
+      # The keystore goes to the runner's temp directory, never into the checkout, so there is
+      # nothing to commit by accident. The last step deletes it whatever happens above.
+      - name: Decode the keystore outside the workspace
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/wikwok-upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          ls -l "$KEYSTORE_PATH"
+          echo "Entries in the keystore:"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" | sed -n '1,20p'
+
+      # The build file hardcodes the alias "upload". A keystore exported elsewhere can carry
+      # the same key under a different alias, which fails the build with
+      # "No key with alias 'upload' found in keystore". This renames the one private key it
+      # finds, and refuses a keystore that holds more than one so the wrong key cannot be
+      # picked silently.
+      - name: Use the key that is actually in the keystore
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -uo pipefail
+          ALIASES=$(keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" \
+            | awk -F, '/PrivateKeyEntry/ {print $1}' | tr -d ' ')
+          COUNT=$(printf '%s' "$ALIASES" | grep -c . || true)
+          echo "private key entries: $COUNT -> $ALIASES"
+          if [ "$COUNT" -ne 1 ]; then
+            echo "::error::The keystore must hold exactly one private key; it holds $COUNT."
+            exit 1
+          fi
+          if [ "$ALIASES" != "upload" ]; then
+            keytool -changealias -keystore "$KEYSTORE_PATH" -alias "$ALIASES" -destalias upload \
+              -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD"
+            echo "Renamed $ALIASES to upload."
+          fi
+
+      - name: Build and sign the release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Show what was built
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          sha256sum "$APK"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label" || true
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | sed -n '1,10p'
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            app/build/outputs/apk/release/app-release.apk \
+            --target "$GITHUB_SHA" \
+            --title "wikwok $VERSION" \
+            --generate-notes
+
+      - name: Remove the keystore from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wikwok-upload.jks"
