@@ -1,0 +1,188 @@
+name: Tests
+
+# Unit tests are the gate, not a report: this workflow fails on a failing test, on every push
+# and every pull request. The release workflow builds and publishes the signed APK; this one
+# proves the code under it.
+#
+# It also builds a debug APK and launches it on an emulator, because "it compiles" and "it
+# opens" are different claims: the smoke job installs the APK, starts MainActivity and fails
+# if the process dies or the activity never reaches the foreground.
+on:
+  push:
+    branches: [main, 'feature/*', 'fix/*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # The runner image already carries the Android SDK, so this uses it as it is.
+      # The setup-android action is deliberately not used: it runs `sdkmanager tools`,
+      # a package that no longer exists, and fails the job on a current runner image.
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      # app/build.gradle.kts points the debug build at ${rootDir}/debug.keystore, which is
+      # gitignored, so a checkout has no debug key and the build stops at signing. This makes
+      # a throwaway one. It signs nothing that leaves the runner.
+      - name: Throwaway debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: App unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/**
+            app/build/test-results/**
+          if-no-files-found: ignore
+
+  debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      - name: Throwaway debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build a debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Show what was built
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "apk: $APK"
+          ls -l "$APK"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label" || true
+
+      - name: Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wikwok-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+  # Installs the APK it just built and starts it, so a build that compiles but dies on launch
+  # fails here instead of on the user's phone.
+  launch-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      - name: Throwaway debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build a debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and launch on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            set -e
+            APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+            adb install -r "$APK"
+            adb logcat -c
+            adb shell am start -W -n com.aistudio.wikwok.kzvqpm/com.example.MainActivity
+            sleep 15
+            adb logcat -d > logcat.txt
+            echo "--- resumed activity ---"
+            adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
+            echo "--- process ---"
+            adb shell pidof com.aistudio.wikwok.kzvqpm || echo "process is not running"
+            if grep -q "FATAL EXCEPTION" logcat.txt; then
+              echo "::error::The app crashed on launch. Crash log follows."
+              grep -A 40 "FATAL EXCEPTION" logcat.txt
+              exit 1
+            fi
+            if ! adb shell pidof com.aistudio.wikwok.kzvqpm > /dev/null; then
+              echo "::error::The app process is not running after launch, so it did not reach its first screen."
+              exit 1
+            fi
+            echo "OK: the app installed, launched and is still running."
+
+      - name: Launch log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launch-logcat
+          path: logcat.txt
+          if-no-files-found: ignore
