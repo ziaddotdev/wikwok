@@ -197,12 +197,15 @@ class StickerContentProvider : ContentProvider() {
         const val COL_PRIVACY_POLICY_WEBSITE = "sticker_pack_privacy_policy_website"
         const val COL_LICENSE_AGREEMENT_WEBSITE = "sticker_pack_license_agreement_website"
         const val COL_IMAGE_DATA_VERSION = "image_data_version"
-        const val COL_AVOID_CACHE = "avoid_cache"
+        const val COL_AVOID_CACHE = "whatsapp_will_not_cache_stickers"
         const val COL_ANIMATED_STICKER_PACK = "animated_sticker_pack"
 
+        // Column names below are WhatsApp's own, from its sticker ContentProvider contract.
+        // They are not free-form: WhatsApp queries by these exact strings, and a renamed
+        // column does not fail loudly here, it just makes the pack fail to load in WhatsApp.
         const val COL_STICKER_FILE_NAME = "sticker_file_name"
-        const val COL_STICKER_EMOJI = "sticker_file_emoji"
-        const val COL_STICKER_ACCESSIBILITY_TEXT = "sticker_file_accessibility_text"
+        const val COL_STICKER_EMOJI = "sticker_emoji"
+        const val COL_STICKER_ACCESSIBILITY_TEXT = "sticker_accessibility_text"
         const val COL_STICKER_SOUND_FILE_NAME = "sticker_sound_file_name"
 
         private const val CODE_METADATA = 1
