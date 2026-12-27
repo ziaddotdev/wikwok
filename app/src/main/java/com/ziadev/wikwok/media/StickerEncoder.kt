@@ -75,7 +75,7 @@ object StickerEncoder {
             for (i in 0 until frameCount) {
                 coroutineContext.ensureActive()
                 val timeUs = ((i.toLong() * durationMs) / max(1, frameCount - 1).coerceAtLeast(1)) * 1000L
-                val raw = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                val raw = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
                     ?: retriever.getFrameAtTime(timeUs)
                 if (raw != null) {
                     val scale = thumbHeight.toFloat() / raw.height.coerceAtLeast(1)
@@ -284,7 +284,7 @@ object StickerEncoder {
                     for (i in 0 until frameCount) {
                         coroutineContext.ensureActive()
                         val tMs = spec.startMs + (i * durationMs) / frameCount
-                        val raw = retriever.getFrameAtTime(tMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                        val raw = retriever.getFrameAtTime(tMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
                             ?: retriever.getFrameAtTime(tMs * 1000L)
                         if (raw != null) {
                             val norm = i.toFloat() / max(1, frameCount - 1)
