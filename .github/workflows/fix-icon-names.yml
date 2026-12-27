@@ -1,0 +1,65 @@
+name: Fix icon file names
+
+# One-shot, deleted once it has run.
+#
+# GitHub's upload page appends " (2)", " (3)" to a file name it has already seen in the
+# session, so the new launcher icons landed as "ic_launcher (2).png" and Android's resource
+# merger rejects those names ("' ' is not a valid file-based resource name character").
+# This renames them to the canonical names, replacing the AI Studio placeholders.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Rename the uploaded icons
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          changed=0
+          for dir in app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi \
+                     app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi \
+                     app/src/main/res/mipmap-xxxhdpi; do
+            for f in "$dir"/ic_launcher*.png; do
+              base=$(basename "$f")
+              case "$base" in
+                *" ("*")"*)
+                  target=$(printf '%s' "$base" | sed 's/ ([0-9]*)\.png$/.png/')
+                  git mv -f "$f" "$dir/$target"
+                  echo "$f -> $dir/$target"
+                  changed=1
+                  ;;
+              esac
+            done
+          done
+          if [ "$changed" -eq 0 ]; then echo "nothing to rename"; fi
+          echo "--- result ---"
+          ls app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-xhdpi \
+             app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi
+
+      - name: Refuse to leave a bad resource name behind
+        run: |
+          if ls app/src/main/res/mipmap-*/*" ("* 2>/dev/null | grep .; then
+            echo "::error::A file name with a space survived; Android's resource merger will reject it."
+            exit 1
+          fi
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Ziad Development"
+          git config user.email "ziadyahyazakaria@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "fix(icons): rename the uploaded launcher icons to valid resource names
+
+          The upload page suffixes a repeated file name with \" (2)\" and so on, and Android
+          rejects a space in a resource file name. These are the same bytes under the names
+          the resource merger expects."
+          git push
