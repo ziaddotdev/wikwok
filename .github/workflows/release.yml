@@ -206,23 +206,27 @@ jobs:
       # point at it, which is how the first release went out carrying the old icon.
       - name: Check the APK carries the launcher icon
         run: |
-          set -euo pipefail
+          set -uo pipefail
           APK=app/build/outputs/apk/release/app-release.apk
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$AAPT" dump badging "$APK" > badging.txt || true
+          "$AAPT" dump resources "$APK" > resources.txt || true
           echo "--- manifest ---"
-          "$AAPT" dump badging "$APK" | grep -E "^application:|application-icon" || true
-          echo "--- packaged launcher resources ---"
-          unzip -l "$APK" | grep -iE "ic_launcher" || true
-          echo "--- adaptive icon ---"
-          "$AAPT" dump resources "$APK" | grep -A3 "mipmap/ic_launcher" | head -20 || true
-          if ! "$AAPT" dump badging "$APK" | grep -q "application-icon"; then
-            echo "::error::The APK has no launcher icon in its manifest."
+          grep -E "^application:|application-icon" badging.txt || true
+          echo "--- mipmap resources in the APK ---"
+          grep -E "mipmap/ic_launcher" resources.txt | head -20 || true
+          # Release builds shorten resource file paths, so the packaged file is not called
+          # ic_launcher.png even when the icon is there. The resource table is the thing to
+          # check: the manifest has to name an icon, and the table has to hold the mipmaps.
+          if ! grep -q "application-icon" badging.txt; then
+            echo "::error::The APK manifest names no launcher icon."
             exit 1
           fi
-          if ! unzip -l "$APK" | grep -qi "ic_launcher"; then
-            echo "::error::The APK packages no ic_launcher resource."
+          if ! grep -q "mipmap/ic_launcher" resources.txt; then
+            echo "::error::The APK resource table holds no mipmap/ic_launcher entry."
             exit 1
           fi
+          echo "OK: the manifest names an icon and the resource table holds the mipmaps."
 
       - name: Publish the release
         if: ${{ github.event_name == 'push' || inputs.publish }}
