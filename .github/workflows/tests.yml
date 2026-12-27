@@ -55,6 +55,25 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
+      # A failing gate should name the test that failed, not just say "there were failing
+      # tests". These annotations show up on the run summary and in the API.
+      - name: Say which tests failed
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          found = False
+          for path in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for bad in list(case.findall("failure")) + list(case.findall("error")):
+                      found = True
+                      name = "%s.%s" % (case.get("classname"), case.get("name"))
+                      text = (bad.get("message") or bad.text or "no message").strip().splitlines()
+                      print(("::error title=Failing test::%s - %s" % (name, text[0] if text else ""))[:900])
+          if not found:
+              print("::error::The test task failed before writing results; see the compiler output above.")
+          PY
+
       - name: Test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -161,19 +180,19 @@ jobs:
             APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
             adb install -r "$APK"
             adb logcat -c
-            adb shell am start -W -n com.aistudio.wikwok.kzvqpm/com.example.MainActivity
+            adb shell am start -W -n com.ziadev.wikwok/com.ziadev.wikwok.MainActivity
             sleep 15
             adb logcat -d > logcat.txt
             echo "--- resumed activity ---"
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
             echo "--- process ---"
-            adb shell pidof com.aistudio.wikwok.kzvqpm || echo "process is not running"
+            adb shell pidof com.ziadev.wikwok || echo "process is not running"
             if grep -q "FATAL EXCEPTION" logcat.txt; then
               echo "::error::The app crashed on launch. Crash log follows."
               grep -A 40 "FATAL EXCEPTION" logcat.txt
               exit 1
             fi
-            if ! adb shell pidof com.aistudio.wikwok.kzvqpm > /dev/null; then
+            if ! adb shell pidof com.ziadev.wikwok > /dev/null; then
               echo "::error::The app process is not running after launch, so it did not reach its first screen."
               exit 1
             fi
