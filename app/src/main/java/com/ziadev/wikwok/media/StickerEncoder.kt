@@ -12,6 +12,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.min
 
 sealed interface StickerMediaSource {
@@ -156,13 +157,49 @@ object StickerEncoder {
         var previewFrames: List<Bitmap> = emptyList()
         var previewDurations: List<Int> = emptyList()
 
+        // Decode and render the source once, at the highest frame rate any plan asks for, and
+        // subsample that set for the slower plans. Re-rendering per plan meant up to seven full
+        // passes over the clip (7 x 48 frame decodes plus the same number of WebP encodes),
+        // which is what pinned the progress bar at 12% on a ten second video.
+        val masterFps = if (spec.isAnimated) candidatePlans.maxOf { it.first } else spec.targetFps
+        val (masterFrames, _) = renderSourceFrames(context, spec, durationMs, masterFps)
+        if (masterFrames.isEmpty()) {
+            return@withContext EncodedStickerResult(
+                imageBytes = ByteArray(0),
+                imageFileName = "",
+                isAnimated = spec.isAnimated,
+                audioResult = null,
+                actualFps = masterFps,
+                actualQuality = spec.targetQuality,
+                durationMs = durationMs,
+                tradeOffApplied = false,
+                previewFrames = emptyList(),
+                previewFrameDurationsMs = emptyList(),
+                validationReport = WhatsAppValidator.ValidationReport(
+                    listOf("No frames could be decoded from this source."),
+                ),
+            )
+        }
+        onProgress(0.16f)
+
         for ((planIndex, plan) in candidatePlans.withIndex()) {
             coroutineContext.ensureActive()
             val (fps, quality) = plan
-            onProgress(0.12f + 0.58f * (planIndex.toFloat() / candidatePlans.size.coerceAtLeast(1)))
+            onProgress(0.16f + 0.54f * (planIndex.toFloat() / candidatePlans.size.coerceAtLeast(1)))
 
-            val (bitmaps, durations) = renderSourceFrames(context, spec, durationMs, fps)
-            if (bitmaps.isEmpty()) continue
+            val bitmaps: List<Bitmap>
+            val durations: List<Int>
+            if (spec.isAnimated) {
+                val step = max(1, (masterFps.toFloat() / fps).roundToInt())
+                bitmaps = if (step <= 1) masterFrames else masterFrames.filterIndexed { i, _ -> i % step == 0 }
+                if (bitmaps.size < 2) continue
+                val frameDur = (durationMs / bitmaps.size).toInt()
+                    .coerceAtLeast(WhatsAppSpecs.MIN_FRAME_DURATION_MS)
+                durations = List(bitmaps.size) { frameDur }
+            } else {
+                bitmaps = listOf(masterFrames.first())
+                durations = listOf(100)
+            }
 
             val encodedBytes = if (spec.isAnimated) {
                 val webpFrames = bitmaps.mapIndexed { i, bmp ->
@@ -181,8 +218,7 @@ object StickerEncoder {
                 StickerFrameProcessor.encodeSingleWebp(bitmaps.first(), quality)
             }
 
-            // Replace preview frames with latest attempt
-            previewFrames.forEach { if (!bitmaps.contains(it)) it.recycle() }
+            // Preview frames are views onto the single decoded set, so nothing is recycled here.
             chosenBytes = encodedBytes
             chosenFps = fps
             chosenQuality = quality
