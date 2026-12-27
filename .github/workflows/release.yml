@@ -21,6 +21,17 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, e.g. 1.0. Must already be the versionName in app/build.gradle.kts.'
+        required: true
+        type: string
+      publish:
+        description: 'Also publish a GitHub release and its tag. Leave off to build and verify only.'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -81,6 +92,22 @@ jobs:
           "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
           "$SDKM" --install "build-tools;36.0.0" || true
 
+      - name: Work out which version this is
+        id: v
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "::error::No version given."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "building $VERSION"
+
       # A clear message beats a Gradle stack trace half a build later.
       - name: Check the signing secrets are set
         env:
@@ -102,16 +129,16 @@ jobs:
             exit 1
           fi
 
-      - name: Refuse a tag that is not the version in the build file
+      - name: Refuse a version that is not in the build file
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${{ steps.v.outputs.version }}"
           if ! grep -q "versionName = \"$VERSION\"" app/build.gradle.kts; then
             echo "::error::app/build.gradle.kts does not declare versionName = \"$VERSION\"."
             echo "Bump versionName and versionCode in a commit, tag that commit, then run this again."
             grep -n "versionName\|versionCode" app/build.gradle.kts
             exit 1
           fi
-          echo "tag $GITHUB_REF_NAME matches versionName \"$VERSION\""
+          echo "version $VERSION matches versionName in app/build.gradle.kts"
 
       # The keystore goes to the runner's temp directory, never into the checkout, so there is
       # nothing to commit by accident. The last step deletes it whatever happens above.
@@ -172,16 +199,25 @@ jobs:
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
           "$APKSIGNER" verify --print-certs "$APK" | sed -n '1,10p'
 
+      # On a tag push this publishes. On a manual run it publishes only when the publish
+      # input was set, so a manual build can prove itself without creating a release.
       - name: Publish the release
+        if: ${{ github.event_name == 'push' || inputs.publish }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
-            app/build/outputs/apk/release/app-release.apk \
-            --target "$GITHUB_SHA" \
-            --title "wikwok $VERSION" \
-            --generate-notes
+          VERSION="${{ steps.v.outputs.version }}"
+          TAG="${{ steps.v.outputs.tag }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading the APK to it."
+            gh release upload "$TAG" app/build/outputs/apk/release/app-release.apk --clobber
+          else
+            gh release create "$TAG" \
+              app/build/outputs/apk/release/app-release.apk \
+              --target "$GITHUB_SHA" \
+              --title "wikwok $VERSION" \
+              --generate-notes
+          fi
 
       - name: Remove the keystore from the runner
         if: always()
