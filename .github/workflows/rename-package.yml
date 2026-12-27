@@ -68,10 +68,16 @@ jobs:
               open(path, "w").write(text)
           PY
 
-      - name: Check nothing still says com.example
+      # Only the app is searched: this workflow file names com.example in its own comments,
+      # and a self-match would fail the job after the rewrite had already succeeded.
+      - name: Check the app no longer says com.example
         run: |
-          if grep -rn "com\.example" app .github 2>/dev/null; then
-            echo "::error::com.example is still referenced above."
+          if grep -rn "com\.example" app; then
+            echo "::error::com.example is still referenced in the app above."
+            exit 1
+          fi
+          if grep -n "com\.example\|com\.aistudio" .github/workflows/tests.yml; then
+            echo "::error::the CI workflow still points at the old package."
             exit 1
           fi
           grep -n "namespace\|applicationId" app/build.gradle.kts
