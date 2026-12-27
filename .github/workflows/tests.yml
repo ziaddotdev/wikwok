@@ -175,27 +175,19 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          # Each line of this script runs in its own shell, so no shell variable may cross a
+          # line boundary: the first version set APK on one line and used it on the next,
+          # which installed an empty filename and failed with "filename doesn't end .apk".
           script: |
-            set -e
-            APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-            adb install -r "$APK"
+            APK=$(ls app/build/outputs/apk/debug/*.apk | head -1); adb install -r "$APK"
             adb logcat -c
             adb shell am start -W -n com.ziadev.wikwok/com.ziadev.wikwok.MainActivity
             sleep 15
             adb logcat -d > logcat.txt
-            echo "--- resumed activity ---"
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
-            echo "--- process ---"
             adb shell pidof com.ziadev.wikwok || echo "process is not running"
-            if grep -q "FATAL EXCEPTION" logcat.txt; then
-              echo "::error::The app crashed on launch. Crash log follows."
-              grep -A 40 "FATAL EXCEPTION" logcat.txt
-              exit 1
-            fi
-            if ! adb shell pidof com.ziadev.wikwok > /dev/null; then
-              echo "::error::The app process is not running after launch, so it did not reach its first screen."
-              exit 1
-            fi
+            if grep -q "FATAL EXCEPTION" logcat.txt; then grep -A 40 "FATAL EXCEPTION" logcat.txt; echo "::error::The app crashed on launch. Crash log above."; exit 1; fi
+            adb shell pidof com.ziadev.wikwok > /dev/null || { echo "::error::The app process is not running after launch, so it did not reach its first screen."; exit 1; }
             echo "OK: the app installed, launched and is still running."
 
       - name: Launch log
