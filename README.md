@@ -1,8 +1,5 @@
 # wikwok
 
-**The app is called wikwok. The repository is called wiko.** They are the same thing: wikwok is
-the product name, `wiko` is only the repository slug.
-
 wikwok makes WhatsApp stickers with sound, entirely on your phone. Pick a video, or an image and a
 sound, cut it to ten seconds in the app's own editor, and export a sticker pack that plays audio
 when someone taps it in a chat.
