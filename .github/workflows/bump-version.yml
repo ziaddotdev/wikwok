@@ -1,0 +1,91 @@
+name: Bump version
+
+# The version is raised by a workflow, not by hand, so a release can never go out with a
+# versionCode someone forgot to touch. One dispatch raises versionCode by one, sets
+# versionName, commits both to main, and prints the tag to push.
+#
+# The release workflow refuses a tag whose version does not match versionName, so the two
+# cannot drift apart.
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: 'Which number to raise. Ignored when an exact version is given.'
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      version:
+        description: 'Optional exact versionName to set, e.g. 1.2.0. Leave empty to raise the current one.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Raise versionCode and versionName
+        id: bump
+        env:
+          PART: ${{ inputs.part }}
+          WANT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re
+
+          part = (os.environ.get("PART") or "patch").strip()
+          want = (os.environ.get("WANT") or "").strip().lstrip("v")
+          path = "app/build.gradle.kts"
+          text = open(path).read()
+
+          code = int(re.search(r'versionCode\s*=\s*(\d+)', text).group(1))
+          current = re.search(r'versionName\s*=\s*"([^"]+)"', text).group(1)
+
+          if want:
+              new = want
+          else:
+              nums = [int(n) for n in re.findall(r'\d+', current)[:3]]
+              while len(nums) < 3:
+                  nums.append(0)
+              if part == "major":
+                  nums = [nums[0] + 1, 0, 0]
+              elif part == "minor":
+                  nums = [nums[0], nums[1] + 1, 0]
+              else:
+                  nums = [nums[0], nums[1], nums[2] + 1]
+              new = ".".join(str(n) for n in nums)
+
+          text = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = %d' % (code + 1), text, count=1)
+          text = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "%s"' % new, text, count=1)
+          open(path, "w").write(text)
+
+          print("versionCode %d -> %d" % (code, code + 1))
+          print("versionName %s -> %s" % (current, new))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("version=%s\n" % new)
+              out.write("code=%d\n" % (code + 1))
+          PY
+
+      - name: Commit the bump
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.bump.outputs.version }}"
+          git config user.name "Ziad Development"
+          git config user.email "ziadyahyazakaria@gmail.com"
+          git add app/build.gradle.kts
+          if git diff --cached --quiet; then
+            echo "Version already at $VERSION; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore(release): v$VERSION"
+          git push
+          echo "::notice::Version is now $VERSION (versionCode ${{ steps.bump.outputs.code }}). Push tag v$VERSION to build, sign and publish it."
