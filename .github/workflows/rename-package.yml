@@ -1,0 +1,97 @@
+name: Rename package
+
+# One-shot migration, deleted once it has run.
+#
+# AI Studio generated this project with namespace "com.example" and applicationId
+# "com.aistudio.wikwok.kzvqpm". Both move to the com.ziadev root that
+# loaders-media-collector uses (com.ziadev.loaders), with wikwok as the leaf:
+# com.ziadev.wikwok. This has to happen before the first published release, because an
+# applicationId can never change afterwards.
+#
+# It moves the source directories, rewrites the package and import lines, updates
+# namespace and applicationId in app/build.gradle.kts, and points the CI smoke job at the
+# new component. It runs on a workflow_dispatch and pushes one commit to main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Rewrite the package
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, subprocess
+
+          OLD_PKG = "com.example"
+          NEW_PKG = "com.ziadev.wikwok"
+
+          for src_set in ["app/src/main/java", "app/src/test/java", "app/src/androidTest/java"]:
+              old = os.path.join(src_set, "com/example")
+              if os.path.isdir(old):
+                  new = os.path.join(src_set, "com/ziadev/wikwok")
+                  os.makedirs(os.path.dirname(new), exist_ok=True)
+                  subprocess.check_call(["git", "mv", old, new])
+                  print("moved", old, "->", new)
+
+          rewritten = 0
+          for root, _, files in os.walk("app/src"):
+              for name in files:
+                  if not name.endswith(".kt"):
+                      continue
+                  path = os.path.join(root, name)
+                  text = open(path).read()
+                  updated = text.replace(OLD_PKG, NEW_PKG)
+                  if updated != text:
+                      open(path, "w").write(updated)
+                      rewritten += 1
+          print("rewrote", rewritten, "kotlin files")
+
+          path = "app/build.gradle.kts"
+          text = open(path).read()
+          text = text.replace('namespace = "com.example"', 'namespace = "com.ziadev.wikwok"')
+          text = text.replace('applicationId = "com.aistudio.wikwok.kzvqpm"', 'applicationId = "com.ziadev.wikwok"')
+          open(path, "w").write(text)
+
+          path = ".github/workflows/tests.yml"
+          if os.path.exists(path):
+              text = open(path).read()
+              text = text.replace("com.aistudio.wikwok.kzvqpm/com.example.MainActivity",
+                                  "com.ziadev.wikwok/com.ziadev.wikwok.MainActivity")
+              text = text.replace("com.aistudio.wikwok.kzvqpm", "com.ziadev.wikwok")
+              open(path, "w").write(text)
+          PY
+
+      - name: Check nothing still says com.example
+        run: |
+          if grep -rn "com\.example" app .github 2>/dev/null; then
+            echo "::error::com.example is still referenced above."
+            exit 1
+          fi
+          grep -n "namespace\|applicationId" app/build.gradle.kts
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Ziad Development"
+          git config user.email "ziadyahyazakaria@gmail.com"
+          # This workflow has done its one job; it leaves with the commit it makes.
+          git rm -q .github/workflows/rename-package.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to rename."
+            exit 0
+          fi
+          git commit -m "refactor: move the app to com.ziadev.wikwok
+
+          AI Studio generated namespace com.example and applicationId
+          com.aistudio.wikwok.kzvqpm. Both now use the com.ziadev root that
+          loaders-media-collector uses, with wikwok as the leaf, before the first
+          published release, because an applicationId cannot change afterwards."
+          git push
