@@ -9,11 +9,11 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.ziadev.wikwok"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.wikwok.kzvqpm"
+    applicationId = "com.ziadev.wikwok"
     minSdk = 24
     targetSdk = 37
     versionCode = 1
