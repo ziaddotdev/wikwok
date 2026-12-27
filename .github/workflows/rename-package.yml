@@ -8,9 +8,11 @@ name: Rename package
 # com.ziadev.wikwok. This has to happen before the first published release, because an
 # applicationId can never change afterwards.
 #
-# It moves the source directories, rewrites the package and import lines, updates
-# namespace and applicationId in app/build.gradle.kts, and points the CI smoke job at the
-# new component. It runs on a workflow_dispatch and pushes one commit to main.
+# It moves the source directories, rewrites the package and import lines, and updates
+# namespace and applicationId in app/build.gradle.kts. It deliberately does not touch
+# .github/workflows: the Actions token may not push changes to workflow files, and the CI
+# smoke job is repointed in a normal commit afterwards. This file is deleted by hand once
+# the rename has landed.
 on:
   workflow_dispatch:
 
@@ -58,14 +60,6 @@ jobs:
           text = text.replace('namespace = "com.example"', 'namespace = "com.ziadev.wikwok"')
           text = text.replace('applicationId = "com.aistudio.wikwok.kzvqpm"', 'applicationId = "com.ziadev.wikwok"')
           open(path, "w").write(text)
-
-          path = ".github/workflows/tests.yml"
-          if os.path.exists(path):
-              text = open(path).read()
-              text = text.replace("com.aistudio.wikwok.kzvqpm/com.example.MainActivity",
-                                  "com.ziadev.wikwok/com.ziadev.wikwok.MainActivity")
-              text = text.replace("com.aistudio.wikwok.kzvqpm", "com.ziadev.wikwok")
-              open(path, "w").write(text)
           PY
 
       # Only the app is searched: this workflow file names com.example in its own comments,
@@ -76,10 +70,6 @@ jobs:
             echo "::error::com.example is still referenced in the app above."
             exit 1
           fi
-          if grep -n "com\.example\|com\.aistudio" .github/workflows/tests.yml; then
-            echo "::error::the CI workflow still points at the old package."
-            exit 1
-          fi
           grep -n "namespace\|applicationId" app/build.gradle.kts
 
       - name: Commit and push
@@ -87,8 +77,6 @@ jobs:
           set -euo pipefail
           git config user.name "Ziad Development"
           git config user.email "ziadyahyazakaria@gmail.com"
-          # This workflow has done its one job; it leaves with the commit it makes.
-          git rm -q .github/workflows/rename-package.yml
           git add -A
           if git diff --cached --quiet; then
             echo "Nothing to rename."
