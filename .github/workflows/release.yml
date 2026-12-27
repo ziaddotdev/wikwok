@@ -201,6 +201,29 @@ jobs:
 
       # On a tag push this publishes. On a manual run it publishes only when the publish
       # input was set, so a manual build can prove itself without creating a release.
+      # A file in the repository is not the same as an icon in the APK. This reads the packaged
+      # resources back out and fails if the launcher icon is missing or the manifest does not
+      # point at it, which is how the first release went out carrying the old icon.
+      - name: Check the APK carries the launcher icon
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release.apk
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          echo "--- manifest ---"
+          "$AAPT" dump badging "$APK" | grep -E "^application:|application-icon" || true
+          echo "--- packaged launcher resources ---"
+          unzip -l "$APK" | grep -iE "ic_launcher" || true
+          echo "--- adaptive icon ---"
+          "$AAPT" dump resources "$APK" | grep -A3 "mipmap/ic_launcher" | head -20 || true
+          if ! "$AAPT" dump badging "$APK" | grep -q "application-icon"; then
+            echo "::error::The APK has no launcher icon in its manifest."
+            exit 1
+          fi
+          if ! unzip -l "$APK" | grep -qi "ic_launcher"; then
+            echo "::error::The APK packages no ic_launcher resource."
+            exit 1
+          fi
+
       - name: Publish the release
         if: ${{ github.event_name == 'push' || inputs.publish }}
         env:
