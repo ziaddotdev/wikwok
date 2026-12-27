@@ -1,0 +1,203 @@
+<resources>
+    <string name="app_name">wikwok</string>
+    <string name="app_tagline">ملصقات بتتكلم</string>
+    <string name="offline_badge">على الجهاز 100%</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_packs">الحزم</string>
+    <string name="nav_audio">الصوت</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Home / Studio -->
+    <string name="home_hero_title">اعمل ملصق\nبيتكلم بصوتك</string>
+    <string name="home_hero_subtitle">قص لحد 10 ثواني، اظبط الكادر، أضف أو سجّل صوت، وابعته مباشرة لواتساب.</string>
+    <string name="home_pick_video">من فيديو</string>
+    <string name="home_pick_video_sub">قص وتحريك</string>
+    <string name="home_pick_image">صورة + صوت</string>
+    <string name="home_pick_image_sub">صورة أو GIF</string>
+    <string name="home_record_first">سجّل صوت</string>
+    <string name="home_record_first_sub">مايك + صورة</string>
+    <string name="home_current_pack">الحزمة الحالية</string>
+    <string name="home_open_pack">افتح الحزمة</string>
+    <string name="home_starter_banner_title">جاهز من أول يوم</string>
+    <string name="home_starter_banner_body">واتساب بيشترط 3 ملصقات على الأقل في الحزمة. جهزنالك ملصقات بداية عشان أول ملصق تعمله يتبعت فوراً.</string>
+    <string name="home_add_starters">حمّل حزمة البداية</string>
+    <string name="home_quick_limits_title">شروط واتساب</string>
+    <string name="home_quick_limits_body">WebP 512×512 • ≤100 ك.ب ثابت / ≤500 ك.ب متحرك • ≤10 ث • Opus أو M4A بدون edit list ≤256 ك.ب</string>
+
+    <!-- WhatsApp Version Banner -->
+    <string name="wa_status_ok">واتساب %1$s يدعم الملصقات الصوتية</string>
+    <string name="wa_status_old">نسخة واتساب %1$s أقدم من 2.26.48.10 — الملصقات الصوتية ممكن توصل من غير صوت. حدّث واتساب قبل التصدير.</string>
+    <string name="wa_status_missing">واتساب غير مثبت على الجهاز. تقدر تبني الحزم وتتحقق منها وتعاينها محلياً.</string>
+
+    <!-- Packs -->
+    <string name="packs_title">حزم الملصقات</string>
+    <string name="packs_new_pack">حزمة جديدة</string>
+    <string name="packs_pack_name_hint">اسم الحزمة</string>
+    <string name="packs_publisher_hint">اسم الصانع</string>
+    <string name="packs_type_animated">متحركة</string>
+    <string name="packs_type_static">ثابتة</string>
+    <string name="packs_count_format">%1$d / 30 ملصق</string>
+    <string name="packs_with_sound_format">%1$d بصوت</string>
+    <string name="packs_min_warning">أضف %1$d كمان عشان توصل لحد واتساب الأدنى (3)</string>
+    <string name="packs_ready">جاهزة للتصدير</string>
+    <string name="packs_export_to_wa">أضف إلى واتساب</string>
+    <string name="packs_export_preparing">جارٍ التجهيز والتحقق من الحزمة…</string>
+    <string name="packs_export_success">تم إرسال الحزمة لواتساب</string>
+    <string name="packs_export_wa_unavailable">واتساب غير مثبت. تم التحقق من ملفات الحزمة وتجهيزها محلياً.</string>
+    <string name="packs_delete">حذف الحزمة</string>
+    <string name="packs_delete_confirm">حذف «%1$s» وكل ملصقاتها؟</string>
+    <string name="packs_create_action">إنشاء</string>
+    <string name="packs_cancel">إلغاء</string>
+    <string name="packs_empty_title">لا توجد حزم بعد</string>
+    <string name="packs_empty_body">اعمل حزمة جديدة أو افتح الاستوديو وحوّل فيديو أو صورة أو GIF لملصق بصوت.</string>
+    <string name="packs_tray_icon">أيقونة الحزمة 96×96</string>
+    <string name="packs_sticker_removed">تم حذف الملصق</string>
+    <string name="packs_mixed_warning">ماينفعش نخلط ملصقات ثابتة ومتحركة في نفس الحزمة.</string>
+    <string name="packs_export_old_wa_title">الملصقات الصوتية تحتاج تحديث واتساب</string>
+    <string name="packs_export_old_wa_body">نسخة واتساب المثبتة هي %1$s. الملصقات الصوتية تحتاج 2.26.48.10 أو أحدث على أندرويد (و2.26.48.23 على آيفون). تصدير على أي حال؟</string>
+    <string name="packs_export_anyway">تصدير على أي حال</string>
+    <string name="packs_sound_badge">صوت</string>
+    <string name="packs_silent_badge">صامت</string>
+    <string name="packs_starter_pack_name">بدايات wikwok</string>
+    <string name="packs_starter_publisher">استوديو wikwok</string>
+    <string name="packs_add_new_sticker">إضافة ملصق</string>
+
+    <!-- Sticker Editor -->
+    <string name="editor_title">محرر الملصق</string>
+    <string name="editor_undo">تراجع</string>
+    <string name="editor_redo">إعادة</string>
+    <string name="editor_save_preview">معاينة</string>
+    <string name="editor_add_to_pack">أضف للحزمة</string>
+    <string name="editor_tab_trim">القص</string>
+    <string name="editor_tab_frame">الإطار</string>
+    <string name="editor_tab_audio">الصوت</string>
+    <string name="editor_tab_history">السجل</string>
+    <string name="editor_play">تشغيل</string>
+    <string name="editor_pause">إيقاف</string>
+    <string name="editor_loop">تكرار</string>
+    <string name="editor_prev_frame">الإطار السابق</string>
+    <string name="editor_next_frame">الإطار التالي</string>
+    <string name="editor_duration_label">المدة</string>
+    <string name="editor_size_label">الحجم التقديري</string>
+    <string name="editor_frame_label">الإطار</string>
+    <string name="editor_fps_label">FPS</string>
+    <string name="editor_quality_label">الجودة</string>
+    <string name="editor_white_stroke">حد أبيض 8 بكسل</string>
+    <string name="editor_fit_crop">قص لملء المربع</string>
+    <string name="editor_fit_contain">احتواء داخل المربع</string>
+    <string name="editor_bg_transparent">شفاف</string>
+    <string name="editor_bg_color">لون</string>
+    <string name="editor_rotate">تدوير 90°</string>
+    <string name="editor_flip">قلب أفقي</string>
+    <string name="editor_reset_frame">إعادة ضبط</string>
+    <string name="editor_pinch_hint">اسحب للتحريك • قرّب للتكبير</string>
+    <string name="editor_still_duration">مدة عرض الصورة</string>
+    <string name="editor_motion_label">حركة خفيفة</string>
+    <string name="editor_motion_none">ثابت</string>
+    <string name="editor_motion_zoom">زوم بطيء</string>
+    <string name="editor_motion_drift">انزلاق هادئ</string>
+    <string name="editor_audio_original">الأصلي</string>
+    <string name="editor_audio_mute">كتم</string>
+    <string name="editor_audio_import">استيراد صوت</string>
+    <string name="editor_audio_record">تسجيل مايك</string>
+    <string name="editor_volume">الصوت</string>
+    <string name="editor_fade_in">تلاشي دخول</string>
+    <string name="editor_fade_out">تلاشي خروج</string>
+    <string name="editor_normalize">موازنة علو الصوت (-16 LUFS)</string>
+    <string name="editor_encoding_title">جارٍ ترميز الملصق الفعلي…</string>
+    <string name="editor_encoding_progress">%1$d%%</string>
+    <string name="editor_over_limit_warning">الحجم يتجاوز حد واتساب. خفّض FPS أو الجودة قبل التصدير.</string>
+    <string name="editor_tradeoff_note">تم اختيار %1$d إطار/ث بجودة Q%2$d للبقاء داخل حد %3$d ك.ب.</string>
+    <string name="editor_pick_video_first">اختر فيديو أو صورة أو GIF لبدء التحرير</string>
+    <string name="editor_pack_target">الحزمة المستهدفة</string>
+    <string name="editor_sticker_type_animated">WebP متحرك</string>
+    <string name="editor_sticker_type_static">WebP ثابت</string>
+    <string name="editor_history_empty">لا توجد تعديلات بعد</string>
+    <string name="editor_history_reset">الاستيراد الأولي</string>
+    <string name="editor_save_success">تمت إضافة الملصق إلى %1$s</string>
+    <string name="editor_ceiling_note">سقف 10 ثوانٍ مطبّق تلقائياً</string>
+    <string name="editor_output_codec_opus">Opus • 48kHz أحادي</string>
+    <string name="editor_output_codec_m4a">M4A • بدون edit list</string>
+    <string name="editor_emoji_label">رمز الإيموجي</string>
+    <string name="editor_pick_image_cta">اختر صورة / GIF</string>
+    <string name="editor_pick_video_cta">اختر فيديو</string>
+    <string name="editor_limit_exceeded_banner">سيتجاوز %1$d ك.ب — عدّل الجودة/FPS</string>
+    <string name="editor_within_limit">مطابق لشروط حجم واتساب</string>
+    <string name="editor_gif_preserved">تم الحفاظ على حركة GIF</string>
+
+    <!-- Preview Sheet -->
+    <string name="preview_title">معاينة الترميز الفعلي</string>
+    <string name="preview_subtitle">تشغيل نفس ملفات WebP والصوت التي سيستقبلها واتساب.</string>
+    <string name="preview_image_size">الصورة</string>
+    <string name="preview_audio_size">الصوت</string>
+    <string name="preview_recommended_audio">يُوصى بـ ≤100 ك.ب</string>
+    <string name="preview_all_valid">كل فحوصات واتساب ناجحة</string>
+    <string name="preview_issues_found">أصلح هذه الملاحظات قبل الإضافة:</string>
+    <string name="preview_close">رجوع للمحرر</string>
+    <string name="preview_confirm_add">أضف الملصق للحزمة</string>
+    <string name="preview_no_sound">ملصق صامت</string>
+    <string name="preview_tap_to_play">اضغط على الملصق لإعادة التشغيل بالصوت</string>
+
+    <!-- Audio Studio / Recorder -->
+    <string name="audio_title">استوديو الصوت</string>
+    <string name="audio_subtitle">قص لحد 10 ثوانٍ، وازن العلو، أضف تلاشياً، أو سجّل ملاحظة صوتية.</string>
+    <string name="audio_record_start">تسجيل ملاحظة صوتية</string>
+    <string name="audio_record_stop">إيقاف</string>
+    <string name="audio_countdown_format">يبدأ خلال %1$d…</string>
+    <string name="audio_recording_live">جارٍ التسجيل • %1$s / 10.0ث</string>
+    <string name="audio_mic_permission_needed">إذن الميكروفون مطلوب فقط لتسجيل الملاحظات الصوتية.</string>
+    <string name="audio_grant_permission">السماح بالميكروفون</string>
+    <string name="audio_import_file">استيراد ملف صوتي</string>
+    <string name="audio_use_in_sticker">استخدم مع صورة كملصق</string>
+    <string name="audio_attach_to_editor">إرفاق بالتعديل الحالي</string>
+    <string name="audio_preview_sound">معاينة الصوت</string>
+    <string name="audio_level_label">مستوى الإدخال</string>
+    <string name="audio_format_note">المفضّل: Ogg Opus (.opus) أحادي 48kHz بدون فجوات زمنية. البديل: AAC (.m4a) بدون edit list.</string>
+    <string name="audio_no_track">لا يوجد صوت بعد. سجّل أو استورد مقطعاً.</string>
+    <string name="audio_test_chime">استخدم نغمة تجريبية</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_lang_system">النظام</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_theme_system">النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_defaults">إعدادات المحرر الافتراضية</string>
+    <string name="settings_default_stroke">تفعيل الحد الأبيض 8 بكسل تلقائياً</string>
+    <string name="settings_default_normalize">موازنة علو الصوت تلقائياً</string>
+    <string name="settings_storage">الخصوصية على الجهاز</string>
+    <string name="settings_sweep_cache">مسح الملفات المؤقتة الآن</string>
+    <string name="settings_cache_swept">تم مسح الكاش المؤقت (%1$s محررة)</string>
+    <string name="settings_privacy_body">بدون أي صلاحية إنترنت. بدون تحليلات. بدون إعلانات. الملفات المؤقتة تُحذف تلقائياً بعد التصدير وعند كل تشغيل.</string>
+    <string name="settings_whatsapp_check">توافق واتساب</string>
+    <string name="settings_encoder_info">ترميز الصوت النشط</string>
+    <string name="settings_encoder_opus">Ogg Opus (MediaCodec API 29+)</string>
+    <string name="settings_encoder_m4a">AAC-LC M4A (بدون edit list)</string>
+    <string name="settings_version">الإصدار 1.0 • نسخة محلية</string>
+
+    <!-- Common -->
+    <string name="ok">حسناً</string>
+    <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="delete">حذف</string>
+    <string name="done">تم</string>
+    <string name="loading">جارٍ التنفيذ…</string>
+    <string name="kb_format">%1$d ك.ب</string>
+    <string name="sec_format">%1$.1fث</string>
+    <string name="ms_format">%1$d مل.ث</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_sticker_preview">معاينة الملصق</string>
+    <string name="cd_play_pause">تشغيل أو إيقاف</string>
+    <string name="cd_waveform">الموجة الصوتية</string>
+    <string name="cd_timeline_handle">مقبض القص</string>
+    <string name="cd_starter_coffee">ملصق بداية القهوة</string>
+    <string name="cd_starter_mic">ملصق بداية الميكروفون</string>
+    <string name="cd_starter_cat">ملصق بداية القطة</string>
+</resources>

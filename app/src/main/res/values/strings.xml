@@ -1,0 +1,203 @@
+<resources>
+    <string name="app_name">wikwok</string>
+    <string name="app_tagline">Stickers that talk</string>
+    <string name="offline_badge">100% on-device</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_packs">Packs</string>
+    <string name="nav_audio">Audio</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home / Studio -->
+    <string name="home_hero_title">Make a sticker\nthat speaks</string>
+    <string name="home_hero_subtitle">Trim to 10s, frame your cut, keep or record sound, and send straight to WhatsApp.</string>
+    <string name="home_pick_video">From video</string>
+    <string name="home_pick_video_sub">Cut &amp; animate</string>
+    <string name="home_pick_image">Image + sound</string>
+    <string name="home_pick_image_sub">Photo or GIF</string>
+    <string name="home_record_first">Record voice</string>
+    <string name="home_record_first_sub">Mic note + image</string>
+    <string name="home_current_pack">Active pack</string>
+    <string name="home_open_pack">Open pack</string>
+    <string name="home_starter_banner_title">Ready on day one</string>
+    <string name="home_starter_banner_body">WhatsApp requires at least 3 stickers per pack. Starter stickers are ready so your very first clip exports immediately.</string>
+    <string name="home_add_starters">Load starter pack</string>
+    <string name="home_quick_limits_title">WhatsApp checks</string>
+    <string name="home_quick_limits_body">512×512 WebP • ≤100 KB static / ≤500 KB animated • ≤10s • Opus or edit-list-free M4A ≤256 KB</string>
+
+    <!-- WhatsApp Version Banner -->
+    <string name="wa_status_ok">WhatsApp %1$s supports sound stickers</string>
+    <string name="wa_status_old">WhatsApp %1$s is older than 2.26.48.10 — sound stickers may arrive silent. Update WhatsApp before exporting.</string>
+    <string name="wa_status_missing">WhatsApp is not installed on this device. You can still build, validate, and preview packs locally.</string>
+
+    <!-- Packs -->
+    <string name="packs_title">Sticker packs</string>
+    <string name="packs_new_pack">New pack</string>
+    <string name="packs_pack_name_hint">Pack name</string>
+    <string name="packs_publisher_hint">Creator name</string>
+    <string name="packs_type_animated">Animated</string>
+    <string name="packs_type_static">Static</string>
+    <string name="packs_count_format">%1$d / 30 stickers</string>
+    <string name="packs_with_sound_format">%1$d with sound</string>
+    <string name="packs_min_warning">Add %1$d more to reach WhatsApp\'s minimum of 3</string>
+    <string name="packs_ready">Ready to export</string>
+    <string name="packs_export_to_wa">Add to WhatsApp</string>
+    <string name="packs_export_preparing">Preparing &amp; checking pack…</string>
+    <string name="packs_export_success">Pack sent to WhatsApp</string>
+    <string name="packs_export_wa_unavailable">WhatsApp is not installed. Pack files were verified and staged locally.</string>
+    <string name="packs_delete">Delete pack</string>
+    <string name="packs_delete_confirm">Delete \"%1$s\" and its stickers?</string>
+    <string name="packs_create_action">Create</string>
+    <string name="packs_cancel">Cancel</string>
+    <string name="packs_empty_title">No sticker packs yet</string>
+    <string name="packs_empty_body">Create a pack or tap the studio button to turn a video, photo, or GIF into talking stickers.</string>
+    <string name="packs_tray_icon">Tray icon 96×96</string>
+    <string name="packs_sticker_removed">Sticker removed</string>
+    <string name="packs_mixed_warning">Packs cannot mix static and animated stickers.</string>
+    <string name="packs_export_old_wa_title">Sound stickers need a newer WhatsApp</string>
+    <string name="packs_export_old_wa_body">Installed WhatsApp is %1$s. Sound stickers require 2.26.48.10 or newer on Android (2.26.48.23 on iOS). Export anyway?</string>
+    <string name="packs_export_anyway">Export anyway</string>
+    <string name="packs_sound_badge">Sound</string>
+    <string name="packs_silent_badge">Silent</string>
+    <string name="packs_starter_pack_name">wikwok starters</string>
+    <string name="packs_starter_publisher">wikwok studio</string>
+    <string name="packs_add_new_sticker">Add sticker</string>
+
+    <!-- Sticker Editor -->
+    <string name="editor_title">Sticker editor</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_save_preview">Preview</string>
+    <string name="editor_add_to_pack">Add to pack</string>
+    <string name="editor_tab_trim">Trim</string>
+    <string name="editor_tab_frame">Frame</string>
+    <string name="editor_tab_audio">Sound</string>
+    <string name="editor_tab_history">History</string>
+    <string name="editor_play">Play</string>
+    <string name="editor_pause">Pause</string>
+    <string name="editor_loop">Loop</string>
+    <string name="editor_prev_frame">Previous frame</string>
+    <string name="editor_next_frame">Next frame</string>
+    <string name="editor_duration_label">Duration</string>
+    <string name="editor_size_label">Est. size</string>
+    <string name="editor_frame_label">Frame</string>
+    <string name="editor_fps_label">FPS</string>
+    <string name="editor_quality_label">Quality</string>
+    <string name="editor_white_stroke">8px white outline</string>
+    <string name="editor_fit_crop">Crop to fill</string>
+    <string name="editor_fit_contain">Fit inside</string>
+    <string name="editor_bg_transparent">Transparent</string>
+    <string name="editor_bg_color">Color</string>
+    <string name="editor_rotate">Rotate 90°</string>
+    <string name="editor_flip">Flip H</string>
+    <string name="editor_reset_frame">Reset</string>
+    <string name="editor_pinch_hint">Drag to pan • Pinch to zoom</string>
+    <string name="editor_still_duration">Still duration</string>
+    <string name="editor_motion_label">Subtle motion</string>
+    <string name="editor_motion_none">Static</string>
+    <string name="editor_motion_zoom">Slow zoom</string>
+    <string name="editor_motion_drift">Gentle drift</string>
+    <string name="editor_audio_original">Original</string>
+    <string name="editor_audio_mute">Mute</string>
+    <string name="editor_audio_import">Import audio</string>
+    <string name="editor_audio_record">Record mic</string>
+    <string name="editor_volume">Volume</string>
+    <string name="editor_fade_in">Fade in</string>
+    <string name="editor_fade_out">Fade out</string>
+    <string name="editor_normalize">Normalize loudness (-16 LUFS)</string>
+    <string name="editor_encoding_title">Encoding real sticker…</string>
+    <string name="editor_encoding_progress">%1$d%%</string>
+    <string name="editor_over_limit_warning">Size exceeds WhatsApp limit. Lower FPS or quality below before exporting.</string>
+    <string name="editor_tradeoff_note">Auto-fit chose %1$d fps at Q%2$d to stay inside the %3$d KB limit.</string>
+    <string name="editor_pick_video_first">Pick a video, photo, or GIF to start editing</string>
+    <string name="editor_pack_target">Target pack</string>
+    <string name="editor_sticker_type_animated">Animated WebP</string>
+    <string name="editor_sticker_type_static">Static WebP</string>
+    <string name="editor_history_empty">No edits yet</string>
+    <string name="editor_history_reset">Initial import</string>
+    <string name="editor_save_success">Sticker added to %1$s</string>
+    <string name="editor_ceiling_note">10s ceiling enforced</string>
+    <string name="editor_output_codec_opus">Opus • 48kHz mono</string>
+    <string name="editor_output_codec_m4a">M4A • no edit list</string>
+    <string name="editor_emoji_label">Tag emoji</string>
+    <string name="editor_pick_image_cta">Choose image / GIF</string>
+    <string name="editor_pick_video_cta">Choose video</string>
+    <string name="editor_limit_exceeded_banner">Will exceed %1$d KB — adjust quality/FPS</string>
+    <string name="editor_within_limit">Passes WhatsApp size checks</string>
+    <string name="editor_gif_preserved">GIF animation preserved</string>
+
+    <!-- Preview Sheet -->
+    <string name="preview_title">Real encode preview</string>
+    <string name="preview_subtitle">Playing the exact WebP &amp; audio files WhatsApp will receive.</string>
+    <string name="preview_image_size">Image</string>
+    <string name="preview_audio_size">Sound</string>
+    <string name="preview_recommended_audio">≤100 KB recommended</string>
+    <string name="preview_all_valid">All WhatsApp checks passed</string>
+    <string name="preview_issues_found">Fix these checks before adding:</string>
+    <string name="preview_close">Back to editor</string>
+    <string name="preview_confirm_add">Add sticker to pack</string>
+    <string name="preview_no_sound">Silent sticker</string>
+    <string name="preview_tap_to_play">Tap sticker to replay with sound</string>
+
+    <!-- Audio Studio / Recorder -->
+    <string name="audio_title">Audio studio</string>
+    <string name="audio_subtitle">Trim to 10s, normalize loudness, add fades, or record a voice note.</string>
+    <string name="audio_record_start">Record voice note</string>
+    <string name="audio_record_stop">Stop</string>
+    <string name="audio_countdown_format">Starting in %1$d…</string>
+    <string name="audio_recording_live">Recording • %1$s / 10.0s</string>
+    <string name="audio_mic_permission_needed">Microphone permission is required only to record voice notes.</string>
+    <string name="audio_grant_permission">Allow microphone</string>
+    <string name="audio_import_file">Import audio file</string>
+    <string name="audio_use_in_sticker">Use with image sticker</string>
+    <string name="audio_attach_to_editor">Attach to active edit</string>
+    <string name="audio_preview_sound">Preview sound</string>
+    <string name="audio_level_label">Input level</string>
+    <string name="audio_format_note">Preferred: Ogg Opus (.opus) mono 48kHz with zero timestamp gaps. Fallback: AAC (.m4a) with no edit list.</string>
+    <string name="audio_no_track">No audio loaded yet. Record or import a clip.</string>
+    <string name="audio_test_chime">Use test chime</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_lang_system">System</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_defaults">Editor defaults</string>
+    <string name="settings_default_stroke">White 8px sticker stroke on by default</string>
+    <string name="settings_default_normalize">Loudness normalization on by default</string>
+    <string name="settings_storage">On-device privacy</string>
+    <string name="settings_sweep_cache">Clear temporary cache now</string>
+    <string name="settings_cache_swept">Temporary cache cleared (%1$s freed)</string>
+    <string name="settings_privacy_body">Zero network permissions. Zero analytics. Zero ads. Temporary encode files are deleted automatically after export and swept on every launch.</string>
+    <string name="settings_whatsapp_check">WhatsApp compatibility</string>
+    <string name="settings_encoder_info">Active audio codec</string>
+    <string name="settings_encoder_opus">Ogg Opus (API 29+ native MediaCodec)</string>
+    <string name="settings_encoder_m4a">AAC-LC M4A (edit-list-free ISO BMFF)</string>
+    <string name="settings_version">Version 1.0 • Local build</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="retry">Retry</string>
+    <string name="delete">Delete</string>
+    <string name="done">Done</string>
+    <string name="loading">Working…</string>
+    <string name="kb_format">%1$d KB</string>
+    <string name="sec_format">%1$.1fs</string>
+    <string name="ms_format">%1$d ms</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_sticker_preview">Sticker preview</string>
+    <string name="cd_play_pause">Play or pause</string>
+    <string name="cd_waveform">Audio waveform</string>
+    <string name="cd_timeline_handle">Trim handle</string>
+    <string name="cd_starter_coffee">Coffee starter sticker</string>
+    <string name="cd_starter_mic">Microphone starter sticker</string>
+    <string name="cd_starter_cat">Cat starter sticker</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "wikwok",
+  "description": "100% on-device WhatsApp sound sticker studio with timeline editing, audio normalization, animated WebP and Ogg Opus export, Arabic & English RTL support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
