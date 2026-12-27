@@ -176,7 +176,13 @@ object StickerEncoder {
                 previewFrames = emptyList(),
                 previewFrameDurationsMs = emptyList(),
                 validationReport = WhatsAppValidator.ValidationReport(
-                    listOf("No frames could be decoded from this source."),
+                    listOf(
+                        WhatsAppValidator.ValidationIssue(
+                            code = WhatsAppValidator.IssueCode.INVALID_IMAGE_FORMAT,
+                            severity = WhatsAppValidator.Severity.ERROR,
+                            message = "No frames could be decoded from this source.",
+                        ),
+                    ),
                 ),
             )
         }
