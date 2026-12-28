@@ -58,7 +58,7 @@ jobs:
           script: |
             mkdir -p shots
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
+            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
             W=${SIZE%x*}; H=${SIZE#*x}
             adb shell wm size 640x1280
             adb shell wm density 320
@@ -89,7 +89,23 @@ jobs:
             adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
             sleep 2
             adb exec-out screencap -p > shots/s320-07-settings-bottom.png
-            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
+            adb shell input tap $((W*6/10)) $((H*23/100))
+            sleep 4
+            adb exec-out screencap -p > shots/s320-08-settings-ar.png
+            adb shell input tap $((W*1/8)) $((H*945/1000))
+            sleep 3
+            adb exec-out screencap -p > shots/s320-09-studio-ar.png
+            adb shell input tap $((W*3/8)) $((H*945/1000))
+            sleep 3
+            adb exec-out screencap -p > shots/s320-10-packs-ar.png
+            adb shell input tap $((W*7/8)) $((H*945/1000))
+            sleep 3
+            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            sleep 2
+            adb exec-out screencap -p > shots/s320-11-settings-bottom-ar.png
+            adb shell input tap $((W*1/8)) $((H*945/1000))
+            sleep 2
+            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
             W=${SIZE%x*}; H=${SIZE#*x}
             adb shell wm size 720x1544
             adb shell wm density 320
@@ -120,7 +136,23 @@ jobs:
             adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
             sleep 2
             adb exec-out screencap -p > shots/s360-07-settings-bottom.png
-            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
+            adb shell input tap $((W*6/10)) $((H*23/100))
+            sleep 4
+            adb exec-out screencap -p > shots/s360-08-settings-ar.png
+            adb shell input tap $((W*1/8)) $((H*945/1000))
+            sleep 3
+            adb exec-out screencap -p > shots/s360-09-studio-ar.png
+            adb shell input tap $((W*3/8)) $((H*945/1000))
+            sleep 3
+            adb exec-out screencap -p > shots/s360-10-packs-ar.png
+            adb shell input tap $((W*7/8)) $((H*945/1000))
+            sleep 3
+            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            sleep 2
+            adb exec-out screencap -p > shots/s360-11-settings-bottom-ar.png
+            adb shell input tap $((W*1/8)) $((H*945/1000))
+            sleep 2
+            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
             W=${SIZE%x*}; H=${SIZE#*x}
             adb shell wm size 800x1800
             adb shell wm density 320
@@ -151,7 +183,23 @@ jobs:
             adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
             sleep 2
             adb exec-out screencap -p > shots/s400-07-settings-bottom.png
-            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
+            adb shell input tap $((W*6/10)) $((H*23/100))
+            sleep 4
+            adb exec-out screencap -p > shots/s400-08-settings-ar.png
+            adb shell input tap $((W*1/8)) $((H*945/1000))
+            sleep 3
+            adb exec-out screencap -p > shots/s400-09-studio-ar.png
+            adb shell input tap $((W*3/8)) $((H*945/1000))
+            sleep 3
+            adb exec-out screencap -p > shots/s400-10-packs-ar.png
+            adb shell input tap $((W*7/8)) $((H*945/1000))
+            sleep 3
+            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            sleep 2
+            adb exec-out screencap -p > shots/s400-11-settings-bottom-ar.png
+            adb shell input tap $((W*1/8)) $((H*945/1000))
+            sleep 2
+            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
             W=${SIZE%x*}; H=${SIZE#*x}
             echo "::notice title=Count::$(ls shots | wc -l) $(ls shots | tr '\n' ' ' | cut -c1-500)"
       - name: Publish the shots to a branch
