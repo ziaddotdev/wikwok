@@ -59,7 +59,9 @@ fun StudioScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Space.l),
+            // Bottom room so the last card can scroll clear of the navigation bar instead of
+            // ending against it.
+            .padding(start = Space.l, end = Space.l, bottom = Space.xxl),
         verticalArrangement = Arrangement.spacedBy(Space.l),
     ) {
         Spacer(Modifier.height(Space.s))
