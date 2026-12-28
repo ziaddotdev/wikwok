@@ -265,11 +265,11 @@ class ScreenshotTest {
     }
 
     @Test fun audioIdle() = shot("audio-idle") {
-        AudioStudioScreen(AudioStudioState(), false, {}, {}, {}, {}, {}, { it }, {}, {})
+        AudioStudioScreen(AudioStudioState(), false, {}, {}, {}, {}, {}, { it }, {}, {}, {})
     }
 
     @Test fun audioIdleAr() = shot("audio-idle", arabic = true) {
-        AudioStudioScreen(AudioStudioState(), false, {}, {}, {}, {}, {}, { it }, {}, {})
+        AudioStudioScreen(AudioStudioState(), false, {}, {}, {}, {}, {}, { it }, {}, {}, {})
     }
 
     @Test fun audioTrack() = shot("audio-track") {
@@ -281,7 +281,7 @@ class ScreenshotTest {
                 startMs = 0,
                 endMs = 2_500,
             ),
-            false, {}, {}, {}, {}, {}, { it }, {}, {},
+            false, {}, {}, {}, {}, {}, { it }, {}, {}, {},
         )
     }
 
@@ -294,7 +294,7 @@ class ScreenshotTest {
                 startMs = 0,
                 endMs = 2_500,
             ),
-            false, {}, {}, {}, {}, {}, { it }, {}, {},
+            false, {}, {}, {}, {}, {}, { it }, {}, {}, {},
         )
     }
 
