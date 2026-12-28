@@ -68,28 +68,46 @@ jobs:
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/clip512.mp4 || true
             sleep 3
             echo "::notice title=Sizes::$(adb shell ls -l /sdcard/Movies | tr -s ' ' | tr '\n' '~' | cut -c1-200)"
-            run_one () {
-              adb shell am force-stop com.ziadev.wikwok
-              sleep 2
-              adb shell am start -n com.ziadev.wikwok/.MainActivity
-              sleep 10
-              adb logcat -c || true
-              adb shell input tap 360 383
-              sleep 9
-              adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
-              adb pull /sdcard/ui.xml out/ui-$1.xml > /dev/null 2>&1 || true
-              X=$(grep -o '<node[^>]*>' out/ui-$1.xml 2>/dev/null | grep 'clickable="true"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | awk '$2>200 && ($3-$1)>140 && ($4-$2)>140 {print int(($1+$3)/2), int(($2+$4)/2); exit}')
-              if [ -z "$X" ]; then X="118 1090"; fi
-              echo "::notice title=Tap-$1::$X"
-              adb shell input tap $X
-              sleep 16
-              adb exec-out screencap -p > out/$1-editor.png
-              echo "::notice title=TIMINGS-$1::$(adb logcat -d -s WIKWOK_T:I | sed 's/.*WIKWOK_T: //' | tr '\n' '~' | cut -c1-800)"
-              echo "::notice title=MEM-$1::$(adb shell dumpsys meminfo com.ziadev.wikwok | grep -E 'TOTAL PSS|Native Heap|Dalvik Heap' | tr -s ' ' | tr '\n' '~' | cut -c1-300)"
-              echo "::notice title=MAXMEM-$1::$(adb shell dumpsys meminfo com.ziadev.wikwok | grep -E 'TOTAL:' | head -1 | tr -s ' ')"
-            }
-            run_one clip1080
-            run_one clip512
+            adb shell am force-stop com.ziadev.wikwok
+            sleep 2
+            adb shell am start -n com.ziadev.wikwok/.MainActivity
+            sleep 10
+            adb logcat -c || true
+            adb shell input tap 360 383
+            sleep 9
+            adb exec-out screencap -p > out/clip1080-picker.png
+            adb shell uiautomator dump /sdcard/clip1080.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/clip1080.xml out/clip1080.xml > /dev/null 2>&1 || true
+            echo "::notice title=Nodes-clip1080::$(grep -o '<node[^>]*>' out/clip1080.xml 2>/dev/null | grep 'clickable="true"' | sed -n 's/.*text="\([^"]*\)".*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1@\2,\3,\4,\5/p' | head -8 | tr '\n' '~' | cut -c1-500)"
+            X=$(grep -o '<node[^>]*>' out/clip1080.xml 2>/dev/null | grep 'clickable="true"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | awk '$2>300 && ($3-$1)>140 && ($4-$2)>140 {print int(($1+$3)/2), int(($2+$4)/2); exit}')
+            if [ -z "$X" ]; then X="180 700"; fi
+            echo "::notice title=Tap-clip1080::$X"
+            adb shell input tap $X
+            sleep 18
+            adb exec-out screencap -p > out/clip1080-editor.png
+            echo "::notice title=TIMINGS-clip1080::$(adb logcat -d -s WIKWOK_T:I | sed 's/.*WIKWOK_T: //' | tr '\n' '~' | cut -c1-800)"
+            echo "::notice title=MEM-clip1080::$(adb shell dumpsys meminfo com.ziadev.wikwok | grep -E 'TOTAL PSS|Native Heap|Dalvik Heap' | tr -s ' ' | tr '\n' '~' | cut -c1-300)"
+            echo "::notice title=DECODER-clip1080::$(adb logcat -d | grep -iE 'createDecoderByType|OMX\.|c2\.|CCodec' | tail -6 | tr '\n' '~' | cut -c1-600)"
+            adb shell am force-stop com.ziadev.wikwok
+            sleep 2
+            adb shell am start -n com.ziadev.wikwok/.MainActivity
+            sleep 10
+            adb logcat -c || true
+            adb shell input tap 360 383
+            sleep 9
+            adb exec-out screencap -p > out/clip512-picker.png
+            adb shell uiautomator dump /sdcard/clip512.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/clip512.xml out/clip512.xml > /dev/null 2>&1 || true
+            echo "::notice title=Nodes-clip512::$(grep -o '<node[^>]*>' out/clip512.xml 2>/dev/null | grep 'clickable="true"' | sed -n 's/.*text="\([^"]*\)".*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1@\2,\3,\4,\5/p' | head -8 | tr '\n' '~' | cut -c1-500)"
+            X=$(grep -o '<node[^>]*>' out/clip512.xml 2>/dev/null | grep 'clickable="true"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | awk '$2>300 && ($3-$1)>140 && ($4-$2)>140 {print int(($1+$3)/2), int(($2+$4)/2); exit}')
+            if [ -z "$X" ]; then X="180 700"; fi
+            echo "::notice title=Tap-clip512::$X"
+            adb shell input tap $X
+            sleep 18
+            adb exec-out screencap -p > out/clip512-editor.png
+            echo "::notice title=TIMINGS-clip512::$(adb logcat -d -s WIKWOK_T:I | sed 's/.*WIKWOK_T: //' | tr '\n' '~' | cut -c1-800)"
+            echo "::notice title=MEM-clip512::$(adb shell dumpsys meminfo com.ziadev.wikwok | grep -E 'TOTAL PSS|Native Heap|Dalvik Heap' | tr -s ' ' | tr '\n' '~' | cut -c1-300)"
+            echo "::notice title=DECODER-clip512::$(adb logcat -d | grep -iE 'createDecoderByType|OMX\.|c2\.|CCodec' | tail -6 | tr '\n' '~' | cut -c1-600)"
             echo "::notice title=Crash::$(adb logcat -d -b crash 2>/dev/null | grep -E 'FATAL|Exception' | tail -3 | tr '\n' ' ' | cut -c1-400)"
 
       - name: Upload
