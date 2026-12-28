@@ -321,7 +321,7 @@ private fun WikwokRoot(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (currentRoute != Routes.EDITOR) {
-                NavigationBar {
+                NavigationBar(tonalElevation = 3.dp) {
                     tabs.forEach { tab ->
                         val selected = currentRoute == tab.route
                         NavigationBarItem(
