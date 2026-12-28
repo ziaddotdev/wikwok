@@ -19,6 +19,11 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.core.app.ActivityOptionsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ziadev.wikwok.app.AudioStudioScreen
@@ -67,6 +72,23 @@ class ScreenshotTest {
 
     private val target: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
+    /**
+     * The voice room asks for the microphone through an activity result launcher. A plain compose
+     * rule has no activity behind it, so the launcher needs an owner to register with; this one
+     * never launches anything, it just lets the screen exist.
+     */
+    private val registryOwner = object : ActivityResultRegistryOwner {
+        override val activityResultRegistry: ActivityResultRegistry =
+            object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) = Unit
+            }
+    }
+
     private fun arabicContext(): Context {
         val base = target
         val config = Configuration(base.resources.configuration)
@@ -89,6 +111,7 @@ class ScreenshotTest {
         rule.setContent {
             val context = if (arabic) arabicContext() else target
             CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides registryOwner,
                 LocalContext provides context,
                 LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
