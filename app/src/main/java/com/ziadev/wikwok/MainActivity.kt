@@ -1,5 +1,6 @@
 package com.ziadev.wikwok
 
+import android.Manifest
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -117,6 +118,12 @@ class MainActivity : ComponentActivity() {
 
     private val editorAudioPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) viewModel.importAudioIntoEditor(uri)
+    }
+
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) viewModel.startMicRecordingWithCountdown()
     }
 
     private val studioAudioPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -363,6 +370,9 @@ private fun WikwokRoot(
                         onUpdate = viewModel::updateAudioStudio,
                         onUseWithNewImage = { onPickImage(true) },
                         onAttachToEditor = viewModel::attachStudioAudioToEditor,
+                        onRequestMicPermission = {
+                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        },
                     )
                 }
                 composable(Routes.SETTINGS) {
