@@ -1,6 +1,7 @@
 package com.ziadev.wikwok
 
 import android.content.Context
+import android.util.Log
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
@@ -56,10 +57,12 @@ class EncoderBenchmarkTest {
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L
 
         val frames = anmfPayloads(result.imageBytes).size
-        println(
-            "WIKWOK_BENCH encode_ms=$elapsedMs frames=$frames bytes=${result.imageBytes.size} " +
-                "clip_ms=10000 fps=15 size=720x720"
-        )
+        val line = "WIKWOK_BENCH encode_ms=$elapsedMs frames=$frames bytes=${result.imageBytes.size} " +
+            "clip_ms=10000 fps=15 size=720x720"
+        println(line)
+        // Also through logcat: instrumentation stdout does not always reach the Gradle console,
+        // and a measurement nobody can read is not a measurement.
+        Log.i("WIKWOK_BENCH", line)
 
         assertTrue("the encoder returned no bytes", result.imageBytes.isNotEmpty())
         assertTrue("expected more than one frame, found $frames", frames > 1)
