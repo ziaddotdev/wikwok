@@ -109,6 +109,36 @@ data class EditorUiState(
     val isEstimatedOverLimit: Boolean get() = estimatedBytes > maxBytesForCurrent
 }
 
+/**
+ * One sticker's worth of a long clip: a slice of the source, whether he still wants it, and the
+ * frame he sees for it.
+ */
+data class SplitSegment(
+    val index: Int,
+    val startMs: Long,
+    val endMs: Long,
+    val keep: Boolean = true,
+    val thumb: Bitmap? = null,
+)
+
+/**
+ * A long clip cut into consecutive stickers. WhatsApp plays one sticker for at most ten seconds,
+ * so a thirty second clip is three stickers. He sees the count and can drop any of them before
+ * anything is encoded.
+ */
+data class SplitPlan(
+    val uri: Uri,
+    val totalMs: Long,
+    val segments: List<SplitSegment>,
+    val audioPcm48k: ShortArray? = null,
+    val isWorking: Boolean = false,
+    val progress: Float = 0f,
+    val workingIndex: Int = 0,
+) {
+    val kept: List<SplitSegment> get() = segments.filter { it.keep }
+    val keptCount: Int get() = kept.size
+}
+
 data class AudioStudioState(
     val pcm48k: ShortArray? = null,
     val waveform: List<Float> = List(64) { 0.08f },
@@ -133,6 +163,8 @@ sealed interface UiEvent {
     data class LaunchWhatsAppPack(val packId: String, val packName: String, val targetPackage: String?) : UiEvent
     data class ConfirmOldWhatsApp(val packId: String, val packName: String, val versionName: String, val targetPackage: String?) : UiEvent
     data object OpenEditor : UiEvent
+    data object OpenSplit : UiEvent
+    data object SplitDone : UiEvent
 }
 
 class WikwokViewModel(
@@ -156,6 +188,9 @@ class WikwokViewModel(
 
     private val _audioState = MutableStateFlow(AudioStudioState())
     val audioState: StateFlow<AudioStudioState> = _audioState.asStateFlow()
+
+    private val _splitPlan = MutableStateFlow<SplitPlan?>(null)
+    val splitPlan: StateFlow<SplitPlan?> = _splitPlan.asStateFlow()
 
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
     val events = _events.asSharedFlow()
@@ -313,9 +348,26 @@ class WikwokViewModel(
         stopPlayback()
         _editorState.update { it.copy(isLoadingSource = true) }
         mark("loading_state")
-        val (durationMs, thumbs) = StickerEncoder.extractFilmstrip(app, uri, frameCount = 10)
-        mark("filmstrip frames=${thumbs.size} durationMs=$durationMs")
+        val durationMs = StickerEncoder.videoDurationMs(app, uri)
+        mark("duration durationMs=$durationMs")
         val safeDur = durationMs.coerceAtLeast(1_000L)
+        if (safeDur > WhatsAppSpecs.MAX_DURATION_MS) {
+            // Longer than one sticker can hold: cut it into consecutive stickers and let him see
+            // the count before anything is encoded.
+            val splitAudio = withContext(Dispatchers.IO) { StickerAudioCodec.decodeUriToMonoPcm(app, uri) }
+            val splitPcm = splitAudio?.let {
+                AudioProcessor.resampleMono(it.monoPcm, it.sampleRate, WhatsAppSpecs.TARGET_SAMPLE_RATE_HZ)
+            }
+            mark("split_audio")
+            _splitPlan.value = buildSplitPlan(uri, safeDur, splitPcm)
+            mark("split_plan segments=${_splitPlan.value?.segments?.size ?: 0}")
+            _editorState.update { it.copy(isLoadingSource = false) }
+            _events.tryEmit(UiEvent.OpenSplit)
+            mark("open_split_emitted")
+            return@launch
+        }
+        val thumbs = StickerEncoder.extractFilmstrip(app, uri, frameCount = 10).second
+        mark("filmstrip frames=${thumbs.size}")
         val firstFrame = StickerEncoder.decodeVideoFrameAt(app, uri, 0L)
         mark("first_frame")
         val decodedAudio = withContext(Dispatchers.IO) { StickerAudioCodec.decodeUriToMonoPcm(app, uri) }
@@ -733,6 +785,114 @@ class WikwokViewModel(
         )
         _editorState.update { it.copy(previewResult = null, targetPackId = matchingPack.id) }
         _events.tryEmit(UiEvent.Toast(app.getString(R.string.editor_save_success, matchingPack.name)))
+    }
+
+    // ---- Long clip: consecutive stickers ----
+    private suspend fun buildSplitPlan(uri: Uri, totalMs: Long, pcm: ShortArray?): SplitPlan {
+        val max = WhatsAppSpecs.MAX_DURATION_MS
+        val count = ((totalMs + max - 1) / max).toInt().coerceAtLeast(1)
+        val segments = (0 until count).map { i ->
+            val start = (i.toLong() * totalMs / count)
+            val end = ((i + 1).toLong() * totalMs / count).coerceAtMost(totalMs)
+            val mid = start + (end - start) / 2
+            SplitSegment(
+                index = i,
+                startMs = start,
+                endMs = end,
+                thumb = StickerEncoder.decodeVideoFrameAt(app, uri, mid),
+            )
+        }
+        return SplitPlan(uri = uri, totalMs = totalMs, segments = segments, audioPcm48k = pcm)
+    }
+
+    fun toggleSplitSegment(index: Int) {
+        _splitPlan.update { plan ->
+            plan?.copy(
+                segments = plan.segments.map { if (it.index == index) it.copy(keep = !it.keep) else it },
+            )
+        }
+    }
+
+    fun cancelSplit() {
+        _splitPlan.value = null
+    }
+
+    /** Encodes every segment he kept, in order, into the animated pack. */
+    fun commitSplit() = viewModelScope.launch {
+        val plan = _splitPlan.value ?: return@launch
+        if (plan.isWorking) return@launch
+        val kept = plan.kept
+        if (kept.isEmpty()) {
+            _events.tryEmit(UiEvent.Toast(app.getString(R.string.split_none_kept)))
+            return@launch
+        }
+        stopPlayback()
+        _splitPlan.update { it?.copy(isWorking = true, progress = 0f, workingIndex = 0) }
+        val s = settings.value
+        var saved = 0
+        var failed = 0
+        val pack = packs.value.firstOrNull { it.pack.isAnimated }
+            ?: container.packRepository.createPack(
+                name = app.getString(R.string.packs_starter_pack_name),
+                publisher = app.getString(R.string.packs_starter_publisher),
+                isAnimated = true,
+            )
+        kept.forEachIndexed { i, seg ->
+            _splitPlan.update { it?.copy(workingIndex = i, progress = i.toFloat() / kept.size) }
+            val spec = StickerEditSpec(
+                source = StickerMediaSource.Video(uri = plan.uri, sourceDurationMs = plan.totalMs),
+                startMs = seg.startMs,
+                endMs = seg.endMs,
+                isAnimated = true,
+                targetFps = if (seg.endMs - seg.startMs > 6_000L) 8 else 10,
+                targetQuality = 70,
+                transform = FrameTransform(
+                    fitMode = FitMode.CROP_FILL,
+                    transparentBackground = true,
+                    whiteStrokeEnabled = s.defaultWhiteStroke,
+                ),
+                audioMuted = plan.audioPcm48k == null,
+                audioPcm48k = plan.audioPcm48k,
+                audioStartMs = seg.startMs,
+                audioEndMs = seg.endMs,
+                normalizeLoudness = s.defaultNormalizeAudio,
+            )
+            val baseId = "stk_${UUID.randomUUID().toString().replace("-", "").take(10)}"
+            val result = runCatching {
+                StickerEncoder.encode(
+                    context = app,
+                    spec = spec,
+                    baseId = baseId,
+                    onProgress = { p ->
+                        _splitPlan.update {
+                            it?.copy(progress = (i + p) / kept.size)
+                        }
+                    },
+                )
+            }.getOrNull()
+            if (result != null && result.validationReport.isValid) {
+                container.packRepository.saveEncodedStickerToPack(
+                    packId = pack.id,
+                    encoded = result,
+                    emoji = spec.emoji,
+                    isStarter = false,
+                )
+                saved++
+            } else {
+                failed++
+            }
+        }
+        _splitPlan.value = null
+        _events.tryEmit(
+            UiEvent.Toast(
+                if (failed == 0) {
+                    app.getString(R.string.split_done, saved, pack.name)
+                } else {
+                    app.getString(R.string.split_done_partial, saved, failed)
+                },
+            ),
+        )
+        _events.tryEmit(UiEvent.SplitDone)
     }
 
     // ---- Audio Studio & Mic Recorder ----
