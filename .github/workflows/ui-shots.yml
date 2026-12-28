@@ -77,18 +77,7 @@ jobs:
             adb shell input swipe 360 1200 360 400 300
             sleep 2
             adb exec-out screencap -p > shots/05-settings-about.png
-            # The editor needs a clip. Record one on the device, tell the media scanner about it,
-            # then open the studio's "From video" card and photograph the picker.
-            adb shell input tap 90 1460
-            sleep 3
-            adb shell screenrecord --time-limit 3 --size 480x480 /sdcard/Movies/wikwok-clip.mp4 || true
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/wikwok-clip.mp4 || true
-            sleep 2
-            adb shell input tap 360 383
-            sleep 5
-            adb exec-out screencap -p > shots/12-picker.png
-            adb shell input keyevent 4
-            sleep 2
+
             # Back to the top, then switch the app to Arabic and photograph the same screens.
             adb shell input swipe 360 400 360 1200 300
             sleep 1
@@ -116,6 +105,24 @@ jobs:
             adb shell input swipe 360 1200 360 400 300
             sleep 2
             adb exec-out screencap -p > shots/11-settings-about-ar.png
+            # The editor needs content. Record a clip on the device, tell the media scanner, switch
+            # back to English, then open the studio's "From video" card and pick the clip.
+            adb shell screenrecord --time-limit 3 --size 480x480 /sdcard/Movies/wikwok-clip.mp4 || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/wikwok-clip.mp4 || true
+            adb shell input tap 450 356
+            sleep 4
+            adb shell input tap 90 1460
+            sleep 3
+            adb shell input tap 360 383
+            sleep 6
+            adb exec-out screencap -p > shots/12-picker.png
+            adb shell input tap 118 1090
+            sleep 10
+            adb exec-out screencap -p > shots/13-editor.png
+            adb shell input tap 360 1470
+            sleep 15
+            adb exec-out screencap -p > shots/14-export-sheet.png
+            echo "::notice title=Editor-alive::$(adb shell pidof com.ziadev.wikwok | tr -d '\n')"
             echo "::notice title=Crash::$(adb logcat -d -b crash 2>/dev/null | grep -E 'FATAL|Exception|com.ziadev' | tail -5 | tr '\n' ' ' | cut -c1-600)"
             ls -l shots
             echo "::notice title=Captured::$(ls shots | wc -l) files: $(ls shots | tr '\n' ' ')"
