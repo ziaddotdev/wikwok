@@ -222,7 +222,10 @@ fun AudioStudioScreen(
                                         if (hasMicPermission) onStartRecording()
                                         else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                     },
-                                    modifier = Modifier.testTag("start_record_button"),
+                                    // Both buttons share the row equally. Without the weights the
+                                    // import button was squeezed to a few characters and its label
+                                    // broke mid-word ("Impo / rt / audio / file").
+                                    modifier = Modifier.weight(1f).testTag("start_record_button"),
                                 ) {
                                     Icon(Icons.Rounded.Mic, null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
@@ -231,7 +234,7 @@ fun AudioStudioScreen(
                             }
                             OutlinedButton(
                                 onClick = onImportAudio,
-                                modifier = Modifier.testTag("audio_import_button"),
+                                modifier = Modifier.weight(1f).testTag("audio_import_button"),
                             ) {
                                 Icon(Icons.Rounded.Audiotrack, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
