@@ -58,24 +58,18 @@ jobs:
             chmod +x gradlew
             set -o pipefail
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ziadev.wikwok.ScreenshotTest --no-daemon --stacktrace 2>&1 | tee screens.log
-            adb shell ls -R /sdcard/Android/data/com.ziadev.wikwok/files || true
             adb pull /sdcard/Android/data/com.ziadev.wikwok/files ./captured || true
             mkdir -p screenshots
-            find captured -name '*.png' -exec cp {} screenshots/ \; || true
-            echo "::notice title=Diag::pkg"; adb shell pm list packages | grep -i wikwok || true
-            echo "::notice title=Diag::runas"; adb shell run-as com.ziadev.wikwok ls /data/data/com.ziadev.wikwok 2>&1 | head -20 || true
-            echo "::notice title=Diag::tests"; grep -E "ScreenshotTest|tests completed|Starting [0-9]+ tests" screens.log | tail -20 || true
-            echo "::notice title=Diag::external files"
-            adb shell ls -R /sdcard/Android/data/com.ziadev.wikwok/files || true
-            echo "::notice title=Diag::internal files"
-            adb shell run-as com.ziadev.wikwok ls -R /data/data/com.ziadev.wikwok/files || true
-            # getExternalFilesDir can be null on a headless emulator; the test then writes into
-            # the app's own cache, which only run-as can read. It is a debug build, so it can.
-            adb exec-out run-as com.ziadev.wikwok tar cf - -C /data/data/com.ziadev.wikwok files cache > appdata.tar || true
-            tar xf appdata.tar || true
-            find files -name '*.png' | head -40 || true
-            find files -name '*.png' -exec cp {} screenshots/ \; || true
-            echo "::notice title=Captured::$(ls screenshots 2>/dev/null | wc -l) files"
+            # The pictures are written to the app's own files dir, which only run-as can read on
+            # a modern Android. Pull them one by one, and say what was there.
+            echo "::notice title=Diag::pkg::$(adb shell pm list packages | grep -i wikwok | tr '\n' ' ')"
+            LIST=$(adb shell run-as com.ziadev.wikwok ls /data/data/com.ziadev.wikwok/files/screenshots 2>&1 | tr '\n' ' ')
+            echo "::notice title=Diag::screenshots::$LIST"
+            for f in $(adb shell run-as com.ziadev.wikwok ls /data/data/com.ziadev.wikwok/files/screenshots 2>/dev/null); do
+              adb exec-out run-as com.ziadev.wikwok cat "/data/data/com.ziadev.wikwok/files/screenshots/$f" > "screenshots/$f" || true
+            done
+            find captured -name '*.png' -exec cp {} screenshots/ \; 2>/dev/null || true
+            echo "::notice title=Captured::$(ls screenshots | wc -l) files: $(ls screenshots | tr '\n' ' ')"
             ls -l screenshots || true
 
       - name: Say what failed
