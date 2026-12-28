@@ -831,7 +831,7 @@ class WikwokViewModel(
         val s = settings.value
         var saved = 0
         var failed = 0
-        val pack = packs.value.firstOrNull { it.pack.isAnimated }
+        val pack = packs.value.firstOrNull { it.pack.isAnimated }?.pack
             ?: container.packRepository.createPack(
                 name = app.getString(R.string.packs_starter_pack_name),
                 publisher = app.getString(R.string.packs_starter_publisher),
