@@ -62,7 +62,9 @@ fun StudioScreen(
             // Bottom room so the last card can scroll clear of the navigation bar instead of
             // ending against it.
             .padding(start = Space.l, end = Space.l, bottom = Space.xxl),
-        verticalArrangement = Arrangement.spacedBy(Space.l),
+        // A little tighter than the other screens on purpose: this is the first screen he opens,
+        // and the whole of it has to sit above the navigation bar without a scroll.
+        verticalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         Spacer(Modifier.height(Space.s))
         Text(
