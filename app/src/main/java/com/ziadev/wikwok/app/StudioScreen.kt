@@ -1,6 +1,8 @@
 package com.ziadev.wikwok.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,8 +92,8 @@ fun StudioScreen(
 
         SectionCard(title = stringResource(R.string.home_current_pack)) {
             DetailRow(
-                label = stringResource(R.string.packs_count_format, state.stickerCount),
-                value = "${state.stickerCount} / 30",
+                label = state.packName.ifBlank { stringResource(R.string.home_current_pack) },
+                value = stringResource(R.string.packs_count_format, state.stickerCount),
             )
             Spacer(Modifier.height(Space.s))
             Text(
@@ -131,8 +133,16 @@ private fun StartCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
 ) {
+    // One label, one target. The title used to appear twice, once as a row and once as the
+    // button under it, which read as two different things that did the same thing.
     SectionCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = Space.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
@@ -147,12 +157,11 @@ private fun StartCard(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
+            Icon(
+                Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Spacer(Modifier.height(Space.m))
-        WikwokButton(
-            label = title,
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
