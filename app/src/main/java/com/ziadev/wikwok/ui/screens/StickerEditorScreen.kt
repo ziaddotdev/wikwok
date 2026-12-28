@@ -978,7 +978,7 @@ private fun HistoryTabPanel(
 }
 
 @Composable
-private fun RealEncodePreviewSheet(
+internal fun RealEncodePreviewSheet(
     encoded: EncodedStickerResult,
     packs: List<PackWithStickers>,
     selectedPackId: String?,
