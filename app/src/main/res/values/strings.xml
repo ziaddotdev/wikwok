@@ -200,4 +200,15 @@
     <string name="cd_starter_coffee">Coffee starter sticker</string>
     <string name="cd_starter_mic">Microphone starter sticker</string>
     <string name="cd_starter_cat">Cat starter sticker</string>
+    <string name="split_title">Long video</string>
+    <string name="split_body">%1$s of video, so it makes %2$d stickers of ten seconds each.</string>
+    <string name="split_segment_number">Sticker %1$d</string>
+    <string name="split_action">Make %1$d stickers</string>
+    <string name="split_cancel">Cancel</string>
+    <string name="split_drop">Drop</string>
+    <string name="split_keep">Keep</string>
+    <string name="split_working">Making sticker %1$d of %2$d</string>
+    <string name="split_done">%1$d stickers added to %2$s</string>
+    <string name="split_done_partial">%1$d stickers added, %2$d failed</string>
+    <string name="split_none_kept">Keep at least one sticker</string>
 </resources>
