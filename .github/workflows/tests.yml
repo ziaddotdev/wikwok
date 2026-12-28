@@ -189,6 +189,7 @@ jobs:
             if grep -q "FATAL EXCEPTION" logcat.txt; then grep -A 40 "FATAL EXCEPTION" logcat.txt; echo "::error::The app crashed on launch. Crash log above."; exit 1; fi
             adb shell pidof com.ziadev.wikwok > /dev/null || { echo "::error::The app process is not running after launch, so it did not reach its first screen."; exit 1; }
             echo "OK: the app installed, launched and is still running."
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 
       - name: Launch log
         if: always()
