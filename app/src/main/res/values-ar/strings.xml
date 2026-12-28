@@ -142,7 +142,7 @@
 
     <!-- Audio Studio / Recorder -->
     <string name="audio_title">استوديو الصوت</string>
-    <string name="audio_subtitle">قص لحد 10 ثوانٍ، وازن العلو، أضف تلاشياً، أو سجّل ملاحظة صوتية.</string>
+    <string name="audio_subtitle">قصّ إلى 10 ثوانٍ، وازن المستوى، أضف تلاشيًا، أو سجّل ملاحظة صوتية.</string>
     <string name="audio_record_start">تسجيل ملاحظة صوتية</string>
     <string name="audio_record_stop">إيقاف</string>
     <string name="audio_countdown_format">يبدأ خلال %1$d…</string>
