@@ -63,70 +63,105 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n com.ziadev.wikwok/.MainActivity
             sleep 12
-            snap () {
-              adb exec-out screencap -p > "probe/$1.png"
-              adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
-              adb pull /sdcard/ui.xml "probe/$1.xml" > /dev/null 2>&1 || true
-              echo "::notice title=$1::$(adb shell dumpsys window | grep -E 'mCurrentFocus' | head -1 | tr -s ' ' | cut -c1-120)"
-            }
-            snap en-00-start
+            adb exec-out screencap -p > probe/en-00-start.png
+            adb shell uiautomator dump /sdcard/en-00-start.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-00-start.xml probe/en-00-start.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-00-start::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 270 1460
             sleep 3
-            snap en-01-packs
+            adb exec-out screencap -p > probe/en-01-packs.png
+            adb shell uiautomator dump /sdcard/en-01-packs.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-01-packs.xml probe/en-01-packs.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-01-packs::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 450 1460
             sleep 3
-            snap en-02-audio
+            adb exec-out screencap -p > probe/en-02-audio.png
+            adb shell uiautomator dump /sdcard/en-02-audio.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-02-audio.xml probe/en-02-audio.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-02-audio::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 630 1460
             sleep 3
-            snap en-03-settings
+            adb exec-out screencap -p > probe/en-03-settings.png
+            adb shell uiautomator dump /sdcard/en-03-settings.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-03-settings.xml probe/en-03-settings.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-03-settings::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 90 1460
             sleep 3
-            snap en-04-back-to-studio
-            # Rapid taps on one tab, then on two tabs.
-            adb shell input tap 270 1460
+            adb exec-out screencap -p > probe/en-04-back-to-studio.png
+            adb shell uiautomator dump /sdcard/en-04-back-to-studio.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-04-back-to-studio.xml probe/en-04-back-to-studio.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-04-back-to-studio::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 270 1460
             adb shell input tap 270 1460
             adb shell input tap 270 1460
             sleep 3
-            snap en-05-rapid-same
+            adb exec-out screencap -p > probe/en-05-rapid-same.png
+            adb shell uiautomator dump /sdcard/en-05-rapid-same.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-05-rapid-same.xml probe/en-05-rapid-same.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-05-rapid-same::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 450 1460
             adb shell input tap 630 1460
             adb shell input tap 90 1460
             sleep 3
-            snap en-06-rapid-mixed
-            # Back from a screen change keeps the tab that owns it.
+            adb exec-out screencap -p > probe/en-06-rapid-mixed.png
+            adb shell uiautomator dump /sdcard/en-06-rapid-mixed.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-06-rapid-mixed.xml probe/en-06-rapid-mixed.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-06-rapid-mixed::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 450 1460
             sleep 2
             adb shell input keyevent 4
             sleep 3
-            snap en-07-after-back
-            # Arabic: settings, then the language row.
+            adb exec-out screencap -p > probe/en-07-after-back.png
+            adb shell uiautomator dump /sdcard/en-07-after-back.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-07-after-back.xml probe/en-07-after-back.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-07-after-back::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 630 1460
             sleep 3
             adb shell input swipe 360 1200 360 400 300
             sleep 2
-            snap en-08-settings-bottom
+            adb exec-out screencap -p > probe/en-08-settings-bottom.png
+            adb shell uiautomator dump /sdcard/en-08-settings-bottom.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/en-08-settings-bottom.xml probe/en-08-settings-bottom.xml > /dev/null 2>&1 || true
+            echo "::notice title=en-08-settings-bottom::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 437 356
             sleep 4
-            snap ar-00-settings
+            adb exec-out screencap -p > probe/ar-00-settings.png
+            adb shell uiautomator dump /sdcard/ar-00-settings.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ar-00-settings.xml probe/ar-00-settings.xml > /dev/null 2>&1 || true
+            echo "::notice title=ar-00-settings::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 90 1460
             sleep 3
-            snap ar-01-studio
+            adb exec-out screencap -p > probe/ar-01-studio.png
+            adb shell uiautomator dump /sdcard/ar-01-studio.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ar-01-studio.xml probe/ar-01-studio.xml > /dev/null 2>&1 || true
+            echo "::notice title=ar-01-studio::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 270 1460
             sleep 3
-            snap ar-02-packs
+            adb exec-out screencap -p > probe/ar-02-packs.png
+            adb shell uiautomator dump /sdcard/ar-02-packs.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ar-02-packs.xml probe/ar-02-packs.xml > /dev/null 2>&1 || true
+            echo "::notice title=ar-02-packs::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 450 1460
             sleep 3
-            snap ar-03-audio
+            adb exec-out screencap -p > probe/ar-03-audio.png
+            adb shell uiautomator dump /sdcard/ar-03-audio.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ar-03-audio.xml probe/ar-03-audio.xml > /dev/null 2>&1 || true
+            echo "::notice title=ar-03-audio::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 630 1460
             sleep 3
-            snap ar-04-settings
+            adb exec-out screencap -p > probe/ar-04-settings.png
+            adb shell uiautomator dump /sdcard/ar-04-settings.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ar-04-settings.xml probe/ar-04-settings.xml > /dev/null 2>&1 || true
+            echo "::notice title=ar-04-settings::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
             adb shell input tap 630 1460
             adb shell input tap 630 1460
             sleep 3
-            snap ar-05-rapid-same
+            adb exec-out screencap -p > probe/ar-05-rapid-same.png
+            adb shell uiautomator dump /sdcard/ar-05-rapid-same.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ar-05-rapid-same.xml probe/ar-05-rapid-same.xml > /dev/null 2>&1 || true
+            echo "::notice title=ar-05-rapid-same::$(adb shell dumpsys window | grep -E "mCurrentFocus" | head -1 | tr -s " " | cut -c1-100)"
+            echo "::notice title=Files::$(ls probe | tr '\n' ' ' | cut -c1-600)"
             echo "::notice title=Crash::$(adb logcat -d -b crash 2>/dev/null | grep -E 'FATAL|Exception' | tail -3 | tr '\n' ' ' | cut -c1-400)"
-            ls probe | wc -l
 
       - name: Publish the probe to a branch
         if: always()
