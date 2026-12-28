@@ -94,13 +94,17 @@ jobs:
             adb exec-out screencap -p > shots/08-packs-ar.png
             adb shell input tap 270 1460
             sleep 3
+            echo "::notice title=Alive-before-audio::$(adb shell pidof com.ziadev.wikwok | tr -d '\n')"
             adb exec-out screencap -p > shots/09-audio-ar.png
+            echo "::notice title=Alive-after-audio::$(adb shell pidof com.ziadev.wikwok | tr -d '\n')"
+            echo "::notice title=Crash-so-far::$(adb logcat -d -b crash 2>/dev/null | grep -E 'FATAL|Exception' | tail -3 | tr '\n' ' ' | cut -c1-500)"
             adb shell input tap 90 1460
             sleep 3
             adb exec-out screencap -p > shots/10-settings-ar.png
             adb shell input swipe 360 1200 360 400 300
             sleep 2
             adb exec-out screencap -p > shots/11-settings-about-ar.png
+            echo "::notice title=Crash::$(adb logcat -d -b crash 2>/dev/null | grep -E 'FATAL|Exception|com.ziadev' | tail -5 | tr '\n' ' ' | cut -c1-600)"
             ls -l shots
             echo "::notice title=Captured::$(ls shots | wc -l) files: $(ls shots | tr '\n' ' ')"
 
