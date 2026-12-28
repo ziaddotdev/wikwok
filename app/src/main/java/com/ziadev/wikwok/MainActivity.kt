@@ -69,6 +69,7 @@ import com.ziadev.wikwok.app.StudioScreen
 import com.ziadev.wikwok.app.StudioUiState
 import com.ziadev.wikwok.app.PacksScreen
 import com.ziadev.wikwok.app.SettingsScreen
+import com.ziadev.wikwok.app.SplitScreen
 import com.ziadev.wikwok.ui.screens.StickerEditorScreen
 import com.ziadev.wikwok.ui.state.UiEvent
 import com.ziadev.wikwok.ui.state.WikwokViewModel
@@ -81,6 +82,7 @@ private object Routes {
     const val AUDIO = "audio"
     const val SETTINGS = "settings"
     const val EDITOR = "editor"
+    const val SPLIT = "split"
 }
 
 private data class NavTab(
@@ -272,6 +274,7 @@ private fun WikwokRoot(
     val waStatus by viewModel.whatsAppStatus.collectAsStateWithLifecycle()
     val editorState by viewModel.editorState.collectAsStateWithLifecycle()
     val audioState by viewModel.audioState.collectAsStateWithLifecycle()
+    val splitPlan by viewModel.splitPlan.collectAsStateWithLifecycle()
 
     var oldWaConfirm by remember { mutableStateOf<UiEvent.ConfirmOldWhatsApp?>(null) }
 
@@ -286,6 +289,18 @@ private fun WikwokRoot(
                 UiEvent.OpenEditor -> {
                     navController.navigate(Routes.EDITOR) {
                         launchSingleTop = true
+                    }
+                }
+                UiEvent.OpenSplit -> {
+                    navController.navigate(Routes.SPLIT) {
+                        launchSingleTop = true
+                    }
+                }
+                UiEvent.SplitDone -> {
+                    navController.navigate(Routes.PACKS) {
+                        popUpTo(Routes.STUDIO) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 }
             }
@@ -398,6 +413,20 @@ private fun WikwokRoot(
                         onDefaultNormalizeChange = viewModel::setDefaultNormalizeAudio,
                         onSweepCache = viewModel::sweepCacheNow,
                     )
+                }
+                composable(Routes.SPLIT) {
+                    val plan = splitPlan
+                    if (plan != null) {
+                        SplitScreen(
+                            plan = plan,
+                            onToggleSegment = viewModel::toggleSplitSegment,
+                            onCommit = viewModel::commitSplit,
+                            onCancel = {
+                                viewModel.cancelSplit()
+                                navController.popBackStack()
+                            },
+                        )
+                    }
                 }
                 composable(Routes.EDITOR) {
                     StickerEditorScreen(
