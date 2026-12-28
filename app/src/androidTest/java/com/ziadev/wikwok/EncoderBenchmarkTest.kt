@@ -56,9 +56,13 @@ class EncoderBenchmarkTest {
         val result = runBlocking { StickerEncoder.encode(context, spec, baseId = "bench") {} }
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L
 
-        val frames = anmfPayloads(result.imageBytes).size
-        val line = "WIKWOK_BENCH encode_ms=$elapsedMs frames=$frames bytes=${result.imageBytes.size} " +
-            "clip_ms=10000 fps=15 size=720x720"
+        val payloads = anmfPayloads(result.imageBytes)
+        val frames = payloads.size
+        // Distinct frames matter as much as the count: the broken sampler produced plenty of
+        // frames, all of them the same picture, and it looked fast while doing it.
+        val distinct = payloads.map { it.contentHashCode() }.distinct().size
+        val line = "WIKWOK_BENCH encode_ms=$elapsedMs frames=$frames distinct=$distinct " +
+            "bytes=${result.imageBytes.size} clip_ms=10000 fps=15 size=720x720"
         println(line)
         // Also through logcat: instrumentation stdout does not always reach the Gradle console,
         // and a measurement nobody can read is not a measurement.
