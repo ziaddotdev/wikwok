@@ -176,24 +176,24 @@ class ScreenshotTest {
     // ---- the screens -------------------------------------------------------------------------
 
     @Test fun studioEmpty() = shot("studio-empty") {
-        StudioScreen(StudioUiState(), {}, {}, {}, {}, {})
+        StudioScreen(StudioUiState(), {}, {}, {}, {})
     }
 
     @Test fun studioEmptyAr() = shot("studio-empty", arabic = true) {
-        StudioScreen(StudioUiState(), {}, {}, {}, {}, {})
+        StudioScreen(StudioUiState(), {}, {}, {}, {})
     }
 
     @Test fun studioActive() = shot("studio-active") {
         StudioScreen(
             StudioUiState(packName = "Reactions", stickerCount = 5, whatsAppVersion = "2.26.50.2"),
-            {}, {}, {}, {}, {},
+            {}, {}, {}, {},
         )
     }
 
     @Test fun studioActiveAr() = shot("studio-active", arabic = true) {
         StudioScreen(
             StudioUiState(packName = "Reactions", stickerCount = 5, whatsAppVersion = "2.26.50.2"),
-            {}, {}, {}, {}, {},
+            {}, {}, {}, {},
         )
     }
 
@@ -353,6 +353,8 @@ class ScreenshotTest {
                 bytes = ByteArray(11_500) { (it % 241).toByte() },
                 codec = AudioCodecType.OPUS,
                 fileName = "sticker.opus",
+                durationMs = 2_500L,
+                sampleCount = 120_000,
             ),
             actualFps = 15,
             actualQuality = 82,
