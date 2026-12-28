@@ -200,4 +200,15 @@
     <string name="cd_starter_coffee">ملصق بداية القهوة</string>
     <string name="cd_starter_mic">ملصق بداية الميكروفون</string>
     <string name="cd_starter_cat">ملصق بداية القطة</string>
+    <string name="split_title">فيديو طويل</string>
+    <string name="split_body">%1$s من الفيديو، فيطلع %2$d ملصقات كل واحد عشر ثوانٍ.</string>
+    <string name="split_segment_number">ملصق %1$d</string>
+    <string name="split_action">اعمل %1$d ملصقات</string>
+    <string name="split_cancel">إلغاء</string>
+    <string name="split_drop">احذفه</string>
+    <string name="split_keep">خلّيه</string>
+    <string name="split_working">بيعمل الملصق %1$d من %2$d</string>
+    <string name="split_done">اتضاف %1$d ملصقات إلى %2$s</string>
+    <string name="split_done_partial">اتضاف %1$d ملصقات، و%2$d فشلوا</string>
+    <string name="split_none_kept">خلّي ملصق واحد على الأقل</string>
 </resources>
