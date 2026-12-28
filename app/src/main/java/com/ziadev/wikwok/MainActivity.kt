@@ -192,6 +192,9 @@ class MainActivity : ComponentActivity() {
                         },
                         onPickEditorAudio = { editorAudioPicker.launch("audio/*") },
                         onPickStudioAudio = { studioAudioPicker.launch("audio/*") },
+                        onRequestMicPermission = {
+                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        },
                         onLaunchWhatsApp = { packId, packName, pkg ->
                             runCatching {
                                 waExportLauncher.launch(
@@ -246,6 +249,7 @@ private fun WikwokRoot(
     onPickImage: (attachStudioAudio: Boolean) -> Unit,
     onPickEditorAudio: () -> Unit,
     onPickStudioAudio: () -> Unit,
+    onRequestMicPermission: () -> Unit,
     onLaunchWhatsApp: (packId: String, packName: String, targetPackage: String?) -> Unit,
 ) {
     val navController = rememberNavController()
@@ -370,9 +374,7 @@ private fun WikwokRoot(
                         onUpdate = viewModel::updateAudioStudio,
                         onUseWithNewImage = { onPickImage(true) },
                         onAttachToEditor = viewModel::attachStudioAudioToEditor,
-                        onRequestMicPermission = {
-                            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                        },
+                        onRequestMicPermission = onRequestMicPermission,
                     )
                 }
                 composable(Routes.SETTINGS) {
