@@ -57,6 +57,25 @@ jobs:
 
       # A failing gate should name the test that failed, not just say "there were failing
       # tests". These annotations show up on the run summary and in the API.
+      # A compile error is the one failure whose text matters most and is hardest to read out of
+      # the public log viewer. This turns every "e: file:line" line into an annotation.
+      - name: Say what failed to compile
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          seen = 0
+          for path in glob.glob("app/build/**/*.log", recursive=True) + glob.glob("build/**/*.log", recursive=True):
+              for line in open(path, errors="ignore"):
+                  if line.startswith("e: ") or "error:" in line:
+                      print(("::error title=Compile error::%s" % line.strip())[:900])
+                      seen += 1
+                      if seen > 40:
+                          raise SystemExit(0)
+          if seen == 0:
+              print("::notice::No compiler lines were captured; see the build log above.")
+          PY
+
       - name: Say which tests failed
         if: failure()
         run: |
