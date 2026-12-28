@@ -1,6 +1,7 @@
 package com.ziadev.wikwok
 
 import android.graphics.Bitmap
+import android.util.Log
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ziadev.wikwok.media.FitMode
@@ -66,6 +67,11 @@ class FrameProcessorColorTest {
     @Test
     fun theGpuPathKeepsColourChannelsWhenItIsAvailable() {
         val frame = GlFrameProcessor.renderFrame(twoColourSource(), transform)
+        // Which path this device actually used. Without this line a green run cannot tell a
+        // working GPU path from a silent fallback to the CPU.
+        val path = if (frame != null) "gpu" else "cpu_fallback"
+        Log.i("WIKWOK_FRAMEPATH", "WIKWOK_FRAMEPATH rendered_by=$path")
+        println("WIKWOK_FRAMEPATH rendered_by=$path")
         if (frame == null) {
             // No usable GLES 3 here. The fallback is what ships in that case, and it is covered
             // by the test above, so this is not a failure.
