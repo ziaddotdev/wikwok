@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,7 +92,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ziadev.wikwok.R
+import com.ziadev.wikwok.app.Space
 import com.ziadev.wikwok.app.WikwokButton
+import com.ziadev.wikwok.app.WikwokOutlinedButton
 import com.ziadev.wikwok.data.PackWithStickers
 import com.ziadev.wikwok.media.AudioCodecType
 import com.ziadev.wikwok.media.EncodedStickerResult
@@ -1109,15 +1113,17 @@ private fun RealEncodePreviewSheet(
 
         // Target pack chips
         if (compatiblePacks.isNotEmpty()) {
-            Row(
+            LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
             ) {
-                compatiblePacks.take(3).forEach { pws ->
+                items(compatiblePacks, key = { it.pack.id }) { pws ->
                     FilterChip(
                         selected = targetId == pws.pack.id,
                         onClick = { targetId = pws.pack.id },
-                        label = { Text(pws.pack.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = {
+                            Text(pws.pack.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
                     )
                 }
             }
@@ -1125,18 +1131,21 @@ private fun RealEncodePreviewSheet(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
-            OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.preview_close))
-            }
-            Button(
+            WikwokOutlinedButton(
+                label = stringResource(R.string.preview_close),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+            )
+            WikwokButton(
+                label = stringResource(R.string.preview_confirm_add),
                 onClick = { onConfirmAdd(targetId) },
                 enabled = encoded.validationReport.isValid,
-                modifier = Modifier.weight(1.3f).testTag("confirm_add_sticker_button"),
-            ) {
-                Text(stringResource(R.string.preview_confirm_add))
-            }
+                modifier = Modifier
+                    .weight(1.3f)
+                    .testTag("confirm_add_sticker_button"),
+            )
         }
     }
 }
