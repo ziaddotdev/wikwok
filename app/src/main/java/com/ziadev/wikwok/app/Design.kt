@@ -161,13 +161,12 @@ fun DetailRow(label: String, value: String, modifier: Modifier = Modifier) {
         Spacer(Modifier.width(Space.s))
         Text(
             text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.End,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1.1f),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.End,
         )
     }
 }
