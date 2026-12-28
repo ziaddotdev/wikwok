@@ -138,6 +138,14 @@ fun StickerEditorScreen(
     onSaveToPack: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // One line on the first composition, so the wait from "the video was picked" to "the editor is
+    // on screen" can be measured instead of felt.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        android.util.Log.i(
+            "WIKWOK_T",
+            "editor_first_composition t=${android.os.SystemClock.elapsedRealtime()}",
+        )
+    }
     var selectedTab by remember { mutableIntStateOf(0) }
 
     Scaffold(
