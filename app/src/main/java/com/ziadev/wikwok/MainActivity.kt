@@ -55,10 +55,11 @@ import androidx.navigation.compose.rememberNavController
 import com.ziadev.wikwok.data.AppLanguage
 import com.ziadev.wikwok.data.AppThemeMode
 import com.ziadev.wikwok.media.WhatsAppHelper
-import com.ziadev.wikwok.ui.screens.AudioStudioScreen
-import com.ziadev.wikwok.ui.screens.HomeScreen
-import com.ziadev.wikwok.ui.screens.PacksScreen
-import com.ziadev.wikwok.ui.screens.SettingsScreen
+import com.ziadev.wikwok.app.AudioStudioScreen
+import com.ziadev.wikwok.app.StudioScreen
+import com.ziadev.wikwok.app.StudioUiState
+import com.ziadev.wikwok.app.PacksScreen
+import com.ziadev.wikwok.app.SettingsScreen
 import com.ziadev.wikwok.ui.screens.StickerEditorScreen
 import com.ziadev.wikwok.ui.state.UiEvent
 import com.ziadev.wikwok.ui.state.WikwokViewModel
@@ -276,14 +277,20 @@ private fun WikwokRoot(
         ) {
             NavHost(navController = navController, startDestination = Routes.STUDIO) {
                 composable(Routes.STUDIO) {
-                    HomeScreen(
-                        packs = packs,
-                        whatsAppStatus = waStatus,
+                    val activePack = packs.firstOrNull()
+                    StudioScreen(
+                        state = StudioUiState(
+                            packName = activePack?.pack?.name.orEmpty(),
+                            stickerCount = activePack?.stickers?.size ?: 0,
+                            minStickers = 3,
+                            whatsAppInstalled = waStatus.isInstalled,
+                            whatsAppVersion = waStatus.versionName.orEmpty(),
+                            whatsAppSupportsSound = waStatus.supportsSoundStickers,
+                        ),
                         onPickVideo = onPickVideo,
                         onPickImage = { onPickImage(false) },
-                        onOpenAudioStudio = { navController.navigate(Routes.AUDIO) },
+                        onRecordAudio = { navController.navigate(Routes.AUDIO) },
                         onOpenPacks = { navController.navigate(Routes.PACKS) },
-                        onLoadStarters = viewModel::loadStarterPack,
                     )
                 }
                 composable(Routes.PACKS) {
