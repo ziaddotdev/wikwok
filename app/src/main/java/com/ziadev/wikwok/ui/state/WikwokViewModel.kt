@@ -298,16 +298,34 @@ class WikwokViewModel(
 
     // ---- Media Loading into Editor ----
     fun loadVideo(uri: Uri) = viewModelScope.launch {
+        // Timings for the "open a video" path, so the cost of each step can be read off logcat on
+        // a phone instead of guessed at.
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        fun mark(step: String) {
+            android.util.Log.i(
+                "WIKWOK_T",
+                "loadVideo $step t=${android.os.SystemClock.elapsedRealtime()} " +
+                    "dt=${android.os.SystemClock.elapsedRealtime() - t0} " +
+                    "thread=${Thread.currentThread().name}",
+            )
+        }
+        mark("enter")
         stopPlayback()
         _editorState.update { it.copy(isLoadingSource = true) }
+        mark("loading_state")
         val (durationMs, thumbs) = StickerEncoder.extractFilmstrip(app, uri, frameCount = 10)
+        mark("filmstrip frames=${thumbs.size} durationMs=$durationMs")
         val safeDur = durationMs.coerceAtLeast(1_000L)
         val firstFrame = StickerEncoder.decodeVideoFrameAt(app, uri, 0L)
+        mark("first_frame")
         val decodedAudio = withContext(Dispatchers.IO) { StickerAudioCodec.decodeUriToMonoPcm(app, uri) }
+        mark("audio_decode")
         val pcm48 = decodedAudio?.let {
             AudioProcessor.resampleMono(it.monoPcm, it.sampleRate, WhatsAppSpecs.TARGET_SAMPLE_RATE_HZ)
         }
+        mark("audio_resample")
         val waveform = AudioProcessor.extractWaveform(pcm48 ?: ShortArray(0), barCount = 56)
+        mark("waveform")
         val defaultEnd = min(safeDur, WhatsAppSpecs.MAX_DURATION_MS)
         val s = settings.value
         val initial = EditorSnapshot(
@@ -347,7 +365,9 @@ class WikwokViewModel(
                 previewResult = null,
             )
         }
+        mark("state_ready")
         _events.tryEmit(UiEvent.OpenEditor)
+        mark("open_editor_emitted")
     }
 
     fun loadImageOrGif(uri: Uri, attachAudioFromStudio: Boolean = false) = viewModelScope.launch {
