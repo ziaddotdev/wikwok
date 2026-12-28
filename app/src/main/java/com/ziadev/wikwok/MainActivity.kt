@@ -42,9 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -190,7 +188,7 @@ class MainActivity : ComponentActivity() {
                         onLaunchWhatsApp = { packId, packName, pkg ->
                             runCatching {
                                 waExportLauncher.launch(
-                                    WhatsAppHelper.buildEnableStickerPackIntent(this, packId, packName, pkg)
+                                    WhatsAppHelper.buildEnableStickerPackIntent(this@MainActivity, packId, packName, pkg)
                                 )
                             }
                         },
