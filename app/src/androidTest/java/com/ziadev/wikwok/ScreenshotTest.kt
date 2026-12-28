@@ -102,8 +102,10 @@ class ScreenshotTest {
         swipes: Int = 0,
         content: @Composable () -> Unit,
     ) {
+        // The app's own files dir, not the shared external one: on API 30+ adb cannot read
+        // another app's external directory, and a picture nobody can fetch is not a picture.
         val file = File(
-            target.getExternalFilesDir(null) ?: target.cacheDir,
+            target.filesDir,
             "screenshots/${name}${if (arabic) "-ar" else ""}.png",
         )
         file.parentFile?.mkdirs()
