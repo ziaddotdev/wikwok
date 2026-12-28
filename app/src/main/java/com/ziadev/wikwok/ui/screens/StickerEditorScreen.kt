@@ -90,6 +90,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ziadev.wikwok.R
+import com.ziadev.wikwok.app.WikwokButton
 import com.ziadev.wikwok.data.PackWithStickers
 import com.ziadev.wikwok.media.AudioCodecType
 import com.ziadev.wikwok.media.EncodedStickerResult
@@ -137,6 +138,21 @@ fun StickerEditorScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        bottomBar = {
+            if (state.source != null) {
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    WikwokButton(
+                        label = stringResource(R.string.editor_save_preview),
+                        onClick = onEncodePreview,
+                        enabled = !state.isEncoding,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .testTag("editor_preview_button"),
+                    )
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -178,15 +194,6 @@ fun StickerEditorScreen(
                         modifier = Modifier.testTag("editor_redo_button"),
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = stringResource(R.string.editor_redo))
-                    }
-                    Button(
-                        onClick = onEncodePreview,
-                        enabled = state.source != null && !state.isEncoding,
-                        modifier = Modifier
-                            .padding(end = 8.dp)
-                            .testTag("editor_preview_button"),
-                    ) {
-                        Text(stringResource(R.string.editor_save_preview))
                     }
                 },
             )
@@ -291,7 +298,9 @@ fun StickerEditorScreen(
                 ) {
                     FilledTonalIconButton(
                         onClick = { onStepFrame(-1) },
-                        modifier = Modifier.testTag("step_prev_frame"),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("step_prev_frame"),
                     ) {
                         Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.editor_prev_frame))
                     }
@@ -311,7 +320,9 @@ fun StickerEditorScreen(
                     Spacer(Modifier.width(10.dp))
                     FilledTonalIconButton(
                         onClick = { onStepFrame(1) },
-                        modifier = Modifier.testTag("step_next_frame"),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("step_next_frame"),
                     ) {
                         Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(R.string.editor_next_frame))
                     }
