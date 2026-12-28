@@ -75,6 +75,7 @@ jobs:
             chmod +x gradlew
             set -o pipefail
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ziadev.wikwok.EncoderBenchmarkTest --no-daemon --stacktrace 2>&1 | tee bench.log
+            adb logcat -d | grep -F WIKWOK_BENCH | tee -a bench.log || true
 
       - name: Report the numbers
         if: always()
@@ -82,10 +83,13 @@ jobs:
           python3 - <<'PY'
           import re
           found = False
-          try:
-              text = open("bench.log", errors="ignore").read()
-          except FileNotFoundError:
-              text = ""
+          import glob
+          text = ""
+          for path in ["bench.log"] + glob.glob("app/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              try:
+                  text += open(path, errors="ignore").read()
+              except FileNotFoundError:
+                  pass
           for line in text.splitlines():
               if "WIKWOK_BENCH" in line:
                   found = True
