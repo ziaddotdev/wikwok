@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -98,7 +99,7 @@ fun AudioStudioScreen(
 
     val hasTrack = state.pcm48k != null
 
-    Scaffold(modifier = modifier.fillMaxSize()) { inner ->
+    Scaffold(modifier = modifier.fillMaxSize(), contentWindowInsets = WindowInsets(0)) { inner ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -109,7 +110,7 @@ fun AudioStudioScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .widthIn(max = 640.dp),
-                contentPadding = PaddingValues(Space.l),
+                contentPadding = PaddingValues(start = Space.l, end = Space.l, top = Space.l, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(Space.m),
             ) {
                 item {
