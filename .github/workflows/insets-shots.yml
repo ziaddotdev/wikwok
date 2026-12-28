@@ -58,150 +58,166 @@ jobs:
           script: |
             mkdir -p shots
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
-            W=${SIZE%x*}; H=${SIZE#*x}
             adb shell wm size 640x1280
             adb shell wm density 320
             sleep 3
-            echo "::notice title=Size-s320::$(adb shell wm size | tr -d '\r' | tr '\n' ' ') $(adb shell wm density | tr -d '\r')"
+            echo "::notice title=Size-s320::$(adb shell wm size | tr -d '\r' | tr '\n' ' ')"
             adb shell am force-stop com.ziadev.wikwok
             sleep 1
             adb shell am start -n com.ziadev.wikwok/.MainActivity
             sleep 9
+            SIZE=$(adb shell wm size | tr -d '\r')
+            PHYS=$(echo "$SIZE" | awk 'NR==1{print $3}')
+            OVR=$(echo "$SIZE" | awk 'END{print $3}')
+            PW=${PHYS%x*}; PH=${PHYS#*x}; OW=${OVR%x*}; OH=${OVR#*x}
+            SX=$(( PW * 1000 / OW )); SY=$(( PH * 1000 / OH ))
+            echo "::notice title=Map-s320::phys ${PW}x${PH} override ${OW}x${OH} scale ${SX}/1000 ${SY}/1000"
+            T1=$(( OW*1/8 * SX / 1000 )); T2=$(( OW*3/8 * SX / 1000 )); T3=$(( OW*5/8 * SX / 1000 )); T4=$(( OW*7/8 * SX / 1000 ))
+            NAVY=$(( OH*945/1000 * SY / 1000 ))
+            UPX=$(( OW/2 * SX / 1000 )); UPA=$(( OH*3/4 * SY / 1000 )); UPB=$(( OH/4 * SY / 1000 ))
+            LANGX=$(( OW*6/10 * SX / 1000 )); LANGY=$(( OH*23/100 * SY / 1000 ))
             adb exec-out screencap -p > shots/s320-01-studio.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s320-02-studio-bottom.png
-            adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 300
-            sleep 1
-            adb shell input tap $((W*3/8)) $((H*945/1000))
+            adb shell input tap $T2 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s320-03-packs.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s320-04-packs-bottom.png
-            adb shell input tap $((W*5/8)) $((H*945/1000))
+            adb shell input tap $T3 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s320-05-audio.png
-            adb shell input tap $((W*7/8)) $((H*945/1000))
+            adb shell input tap $T4 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s320-06-settings.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s320-07-settings-bottom.png
-            adb shell input tap $((W*6/10)) $((H*23/100))
+            adb shell input tap $LANGX $LANGY
             sleep 4
             adb exec-out screencap -p > shots/s320-08-settings-ar.png
-            adb shell input tap $((W*1/8)) $((H*945/1000))
+            adb shell input tap $T1 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s320-09-studio-ar.png
-            adb shell input tap $((W*3/8)) $((H*945/1000))
+            adb shell input tap $T2 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s320-10-packs-ar.png
-            adb shell input tap $((W*7/8)) $((H*945/1000))
+            adb shell input tap $T4 $NAVY
             sleep 3
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s320-11-settings-bottom-ar.png
-            adb shell input tap $((W*1/8)) $((H*945/1000))
+            adb shell input tap $T1 $NAVY
             sleep 2
-            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
-            W=${SIZE%x*}; H=${SIZE#*x}
             adb shell wm size 720x1544
             adb shell wm density 320
             sleep 3
-            echo "::notice title=Size-s360::$(adb shell wm size | tr -d '\r' | tr '\n' ' ') $(adb shell wm density | tr -d '\r')"
+            echo "::notice title=Size-s360::$(adb shell wm size | tr -d '\r' | tr '\n' ' ')"
             adb shell am force-stop com.ziadev.wikwok
             sleep 1
             adb shell am start -n com.ziadev.wikwok/.MainActivity
             sleep 9
+            SIZE=$(adb shell wm size | tr -d '\r')
+            PHYS=$(echo "$SIZE" | awk 'NR==1{print $3}')
+            OVR=$(echo "$SIZE" | awk 'END{print $3}')
+            PW=${PHYS%x*}; PH=${PHYS#*x}; OW=${OVR%x*}; OH=${OVR#*x}
+            SX=$(( PW * 1000 / OW )); SY=$(( PH * 1000 / OH ))
+            echo "::notice title=Map-s360::phys ${PW}x${PH} override ${OW}x${OH} scale ${SX}/1000 ${SY}/1000"
+            T1=$(( OW*1/8 * SX / 1000 )); T2=$(( OW*3/8 * SX / 1000 )); T3=$(( OW*5/8 * SX / 1000 )); T4=$(( OW*7/8 * SX / 1000 ))
+            NAVY=$(( OH*945/1000 * SY / 1000 ))
+            UPX=$(( OW/2 * SX / 1000 )); UPA=$(( OH*3/4 * SY / 1000 )); UPB=$(( OH/4 * SY / 1000 ))
+            LANGX=$(( OW*6/10 * SX / 1000 )); LANGY=$(( OH*23/100 * SY / 1000 ))
             adb exec-out screencap -p > shots/s360-01-studio.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s360-02-studio-bottom.png
-            adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 300
-            sleep 1
-            adb shell input tap $((W*3/8)) $((H*945/1000))
+            adb shell input tap $T2 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s360-03-packs.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s360-04-packs-bottom.png
-            adb shell input tap $((W*5/8)) $((H*945/1000))
+            adb shell input tap $T3 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s360-05-audio.png
-            adb shell input tap $((W*7/8)) $((H*945/1000))
+            adb shell input tap $T4 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s360-06-settings.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s360-07-settings-bottom.png
-            adb shell input tap $((W*6/10)) $((H*23/100))
+            adb shell input tap $LANGX $LANGY
             sleep 4
             adb exec-out screencap -p > shots/s360-08-settings-ar.png
-            adb shell input tap $((W*1/8)) $((H*945/1000))
+            adb shell input tap $T1 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s360-09-studio-ar.png
-            adb shell input tap $((W*3/8)) $((H*945/1000))
+            adb shell input tap $T2 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s360-10-packs-ar.png
-            adb shell input tap $((W*7/8)) $((H*945/1000))
+            adb shell input tap $T4 $NAVY
             sleep 3
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s360-11-settings-bottom-ar.png
-            adb shell input tap $((W*1/8)) $((H*945/1000))
+            adb shell input tap $T1 $NAVY
             sleep 2
-            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
-            W=${SIZE%x*}; H=${SIZE#*x}
             adb shell wm size 800x1800
             adb shell wm density 320
             sleep 3
-            echo "::notice title=Size-s400::$(adb shell wm size | tr -d '\r' | tr '\n' ' ') $(adb shell wm density | tr -d '\r')"
+            echo "::notice title=Size-s400::$(adb shell wm size | tr -d '\r' | tr '\n' ' ')"
             adb shell am force-stop com.ziadev.wikwok
             sleep 1
             adb shell am start -n com.ziadev.wikwok/.MainActivity
             sleep 9
+            SIZE=$(adb shell wm size | tr -d '\r')
+            PHYS=$(echo "$SIZE" | awk 'NR==1{print $3}')
+            OVR=$(echo "$SIZE" | awk 'END{print $3}')
+            PW=${PHYS%x*}; PH=${PHYS#*x}; OW=${OVR%x*}; OH=${OVR#*x}
+            SX=$(( PW * 1000 / OW )); SY=$(( PH * 1000 / OH ))
+            echo "::notice title=Map-s400::phys ${PW}x${PH} override ${OW}x${OH} scale ${SX}/1000 ${SY}/1000"
+            T1=$(( OW*1/8 * SX / 1000 )); T2=$(( OW*3/8 * SX / 1000 )); T3=$(( OW*5/8 * SX / 1000 )); T4=$(( OW*7/8 * SX / 1000 ))
+            NAVY=$(( OH*945/1000 * SY / 1000 ))
+            UPX=$(( OW/2 * SX / 1000 )); UPA=$(( OH*3/4 * SY / 1000 )); UPB=$(( OH/4 * SY / 1000 ))
+            LANGX=$(( OW*6/10 * SX / 1000 )); LANGY=$(( OH*23/100 * SY / 1000 ))
             adb exec-out screencap -p > shots/s400-01-studio.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s400-02-studio-bottom.png
-            adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 300
-            sleep 1
-            adb shell input tap $((W*3/8)) $((H*945/1000))
+            adb shell input tap $T2 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s400-03-packs.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s400-04-packs-bottom.png
-            adb shell input tap $((W*5/8)) $((H*945/1000))
+            adb shell input tap $T3 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s400-05-audio.png
-            adb shell input tap $((W*7/8)) $((H*945/1000))
+            adb shell input tap $T4 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s400-06-settings.png
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s400-07-settings-bottom.png
-            adb shell input tap $((W*6/10)) $((H*23/100))
+            adb shell input tap $LANGX $LANGY
             sleep 4
             adb exec-out screencap -p > shots/s400-08-settings-ar.png
-            adb shell input tap $((W*1/8)) $((H*945/1000))
+            adb shell input tap $T1 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s400-09-studio-ar.png
-            adb shell input tap $((W*3/8)) $((H*945/1000))
+            adb shell input tap $T2 $NAVY
             sleep 3
             adb exec-out screencap -p > shots/s400-10-packs-ar.png
-            adb shell input tap $((W*7/8)) $((H*945/1000))
+            adb shell input tap $T4 $NAVY
             sleep 3
-            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 300
+            adb shell input swipe $UPX $UPA $UPX $UPB 300
             sleep 2
             adb exec-out screencap -p > shots/s400-11-settings-bottom-ar.png
-            adb shell input tap $((W*1/8)) $((H*945/1000))
+            adb shell input tap $T1 $NAVY
             sleep 2
-            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
-            W=${SIZE%x*}; H=${SIZE#*x}
-            echo "::notice title=Count::$(ls shots | wc -l) $(ls shots | tr '\n' ' ' | cut -c1-500)"
+            echo "::notice title=Count::$(ls shots | wc -l)"
       - name: Publish the shots to a branch
         if: always()
         run: |
