@@ -2,8 +2,6 @@ package com.ziadev.wikwok.app
 
 import android.Manifest
 import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +45,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.core.content.ContextCompat
 import com.ziadev.wikwok.R
 import com.ziadev.wikwok.ui.state.AudioStudioState
@@ -67,20 +69,31 @@ fun AudioStudioScreen(
     onUpdate: ((AudioStudioState) -> AudioStudioState) -> Unit,
     onUseWithNewImage: () -> Unit,
     onAttachToEditor: () -> Unit,
+    onRequestMicPermission: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    // The permission result is handled where the launcher is registered, in the activity: asking
+    // for it from inside this screen crashed the app on the audio tab, because a screen composed
+    // outside that registration has no ActivityResultRegistryOwner to register with.
     var hasMic by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                 PackageManager.PERMISSION_GRANTED
         )
     }
-    val micLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        hasMic = granted
-        if (granted) onStartRecording()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasMic = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.RECORD_AUDIO,
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val hasTrack = state.pcm48k != null
@@ -202,7 +215,7 @@ fun AudioStudioScreen(
                                 Spacer(Modifier.height(Space.s))
                                 WikwokButton(
                                     label = stringResource(R.string.audio_grant_permission),
-                                    onClick = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+                                    onClick = onRequestMicPermission,
                                     icon = Icons.Rounded.FiberManualRecord,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
