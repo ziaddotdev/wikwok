@@ -64,12 +64,12 @@ jobs:
             find captured -name '*.png' -exec cp {} screenshots/ \; || true
             echo "::notice title=Diag::external files"
             adb shell ls -R /sdcard/Android/data/com.ziadev.wikwok/files || true
-            echo "::notice title=Diag::internal cache"
-            adb shell run-as com.ziadev.wikwok ls -R /data/data/com.ziadev.wikwok/cache || true
+            echo "::notice title=Diag::internal files"
+            adb shell run-as com.ziadev.wikwok ls -R /data/data/com.ziadev.wikwok/files || true
             # getExternalFilesDir can be null on a headless emulator; the test then writes into
             # the app's own cache, which only run-as can read. It is a debug build, so it can.
-            adb exec-out run-as com.ziadev.wikwok tar cf - -C /data/data/com.ziadev.wikwok cache > cache.tar || true
-            tar xf cache.tar || true
+            adb exec-out run-as com.ziadev.wikwok tar cf - -C /data/data/com.ziadev.wikwok files cache > appdata.tar || true
+            tar xf appdata.tar || true
             find files -name '*.png' | head -40 || true
             find files -name '*.png' -exec cp {} screenshots/ \; || true
             echo "::notice title=Captured::$(ls screenshots 2>/dev/null | wc -l) files"
