@@ -64,7 +64,7 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n com.ziadev.wikwok/.MainActivity
             sleep 10
-            SIZE=$(adb shell wm size | tr -d '\r' | awk '{print $3}')
+            SIZE=$(adb shell wm size | tr -d '\r' | awk 'END{print $3}')
             W=${SIZE%x*}; H=${SIZE#*x}
             echo "::notice title=WH::${W}x${H}"
             adb shell input tap $((W*1/8)) $((H*945/1000))
