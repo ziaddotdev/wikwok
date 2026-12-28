@@ -1,0 +1,95 @@
+name: Encoder benchmark
+
+# One question: how long does the encoder take on the same ten-second clip?
+# Run it on the commit before a change and the commit after it; the difference is the change.
+# It is deliberately not part of Tests: it needs an emulator and it is a measurement, not a gate.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit to measure (branch, tag or sha)
+        required: true
+        default: main
+      test_source_ref:
+        description: Where to take the benchmark test from, when the measured commit predates it
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      - name: Throwaway debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      # The measured commit may predate the benchmark test. Take the test from the ref that has
+      # it, leave everything else at the measured commit.
+      - name: Put the benchmark test in place
+        run: |
+          mkdir -p app/src/androidTest/java/com/ziadev/wikwok
+          git fetch --depth 1 origin "${{ inputs.test_source_ref }}"
+          git show FETCH_HEAD:app/src/androidTest/java/com/ziadev/wikwok/EncoderBenchmarkTest.kt \
+            > app/src/androidTest/java/com/ziadev/wikwok/EncoderBenchmarkTest.kt
+          wc -l app/src/androidTest/java/com/ziadev/wikwok/EncoderBenchmarkTest.kt
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Measure on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            chmod +x gradlew
+            set -o pipefail
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ziadev.wikwok.EncoderBenchmarkTest --no-daemon --stacktrace 2>&1 | tee bench.log
+
+      - name: Report the numbers
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import re
+          found = False
+          try:
+              text = open("bench.log", errors="ignore").read()
+          except FileNotFoundError:
+              text = ""
+          for line in text.splitlines():
+              if "WIKWOK_BENCH" in line:
+                  found = True
+                  print("::notice title=Encoder benchmark::%s" % line.strip()[:400])
+          if not found:
+              print("::error::No WIKWOK_BENCH line in the run; the benchmark did not reach the encoder.")
+          PY
