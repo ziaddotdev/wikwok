@@ -104,7 +104,15 @@ class MainActivity : ComponentActivity() {
 
     private var attachStudioAudioOnNextImage = false
 
+    private var videoPickStartMs = 0L
+
     private val videoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        android.util.Log.i(
+            "WIKWOK_T",
+            "picker_return t=${android.os.SystemClock.elapsedRealtime()} " +
+                "dt=${android.os.SystemClock.elapsedRealtime() - videoPickStartMs} " +
+                "picked=${uri != null}",
+        )
         if (uri != null) viewModel.loadVideo(uri)
     }
 
@@ -184,6 +192,8 @@ class MainActivity : ComponentActivity() {
                     WikwokRoot(
                         viewModel = viewModel,
                         onPickVideo = {
+                            videoPickStartMs = android.os.SystemClock.elapsedRealtime()
+                            android.util.Log.i("WIKWOK_T", "tap t=$videoPickStartMs")
                             videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
                         },
                         onPickImage = { attachStudioAudio ->
