@@ -1,0 +1,101 @@
+name: Video path size
+
+# Same phone-shaped emulator as Video path timing, but opens the same recording twice: once at
+# 1080p and once at 512x512, and prints the step timings and the app's memory after each, so the
+# cost of decoding a big source for a 512px sticker is a number instead of a suspicion.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37" || echo "platforms;android-37 not offered by this SDK repository"
+          "$SDKM" --install "build-tools;36.0.0" || true
+
+      - name: Throwaway debug keystore
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build a debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Time 1080p against 512
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none -camera-front none -cores 2 -memory 2048
+          script: |
+            mkdir -p out
+            adb shell wm size 720x1544
+            adb shell wm density 320
+            adb shell settings put system font_scale 0.9
+            adb shell mkdir -p /sdcard/Movies
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell screenrecord --time-limit 4 --size 1920x1080 /sdcard/Movies/clip1080.mp4 || true
+            adb shell screenrecord --time-limit 4 --size 512x512 /sdcard/Movies/clip512.mp4 || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/clip1080.mp4 || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/clip512.mp4 || true
+            sleep 3
+            echo "::notice title=Sizes::$(adb shell ls -l /sdcard/Movies | tr -s ' ' | tr '\n' '~' | cut -c1-200)"
+            run_one () {
+              adb shell am force-stop com.ziadev.wikwok
+              sleep 2
+              adb shell am start -n com.ziadev.wikwok/.MainActivity
+              sleep 10
+              adb logcat -c || true
+              adb shell input tap 360 383
+              sleep 9
+              adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+              adb pull /sdcard/ui.xml out/ui-$1.xml > /dev/null 2>&1 || true
+              X=$(grep -o '<node[^>]*>' out/ui-$1.xml 2>/dev/null | grep 'clickable="true"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | awk '$2>200 && ($3-$1)>140 && ($4-$2)>140 {print int(($1+$3)/2), int(($2+$4)/2); exit}')
+              if [ -z "$X" ]; then X="118 1090"; fi
+              echo "::notice title=Tap-$1::$X"
+              adb shell input tap $X
+              sleep 16
+              adb exec-out screencap -p > out/$1-editor.png
+              echo "::notice title=TIMINGS-$1::$(adb logcat -d -s WIKWOK_T:I | sed 's/.*WIKWOK_T: //' | tr '\n' '~' | cut -c1-800)"
+              echo "::notice title=MEM-$1::$(adb shell dumpsys meminfo com.ziadev.wikwok | grep -E 'TOTAL PSS|Native Heap|Dalvik Heap' | tr -s ' ' | tr '\n' '~' | cut -c1-300)"
+              echo "::notice title=MAXMEM-$1::$(adb shell dumpsys meminfo com.ziadev.wikwok | grep -E 'TOTAL:' | head -1 | tr -s ' ')"
+            }
+            run_one clip1080
+            run_one clip512
+            echo "::notice title=Crash::$(adb logcat -d -b crash 2>/dev/null | grep -E 'FATAL|Exception' | tail -3 | tr '\n' ' ' | cut -c1-400)"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-size
+          path: out/**
+          if-no-files-found: warn
