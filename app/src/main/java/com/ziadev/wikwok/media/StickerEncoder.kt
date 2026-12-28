@@ -110,6 +110,20 @@ object StickerEncoder {
             ?: getFrameAtTime(timeUs)
     }
 
+    /** How long the clip is, without decoding any frame. */
+    suspend fun videoDurationMs(context: Context, uri: Uri): Long = withContext(Dispatchers.IO) {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                ?.toLongOrNull() ?: 0L
+        } catch (_: Throwable) {
+            0L
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
     /**
      * Extracts timeline filmstrip thumbnails for video editor scrubbing.
      */
