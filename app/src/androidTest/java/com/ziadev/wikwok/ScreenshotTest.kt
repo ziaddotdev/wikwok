@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
@@ -31,13 +33,17 @@ import com.ziadev.wikwok.data.StickerEntity
 import com.ziadev.wikwok.data.StickerPackEntity
 import com.ziadev.wikwok.data.UserSettings
 import com.ziadev.wikwok.media.AudioCodecType
+import com.ziadev.wikwok.media.EncodedAudioResult
+import com.ziadev.wikwok.media.EncodedStickerResult
 import com.ziadev.wikwok.media.StickerMediaSource
 import com.ziadev.wikwok.media.WhatsAppStatus
 import com.ziadev.wikwok.ui.state.AudioStudioState
 import com.ziadev.wikwok.ui.state.EditorSnapshot
 import com.ziadev.wikwok.ui.state.EditorUiState
+import com.ziadev.wikwok.ui.screens.RealEncodePreviewSheet
 import com.ziadev.wikwok.ui.screens.StickerEditorScreen
 import com.ziadev.wikwok.ui.theme.WikwokTheme
+import com.ziadev.wikwok.validation.WhatsAppValidator
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,7 +74,12 @@ class ScreenshotTest {
         return base.createConfigurationContext(config)
     }
 
-    private fun shot(name: String, arabic: Boolean = false, content: @Composable () -> Unit) {
+    private fun shot(
+        name: String,
+        arabic: Boolean = false,
+        swipes: Int = 0,
+        content: @Composable () -> Unit,
+    ) {
         val file = File(
             target.getExternalFilesDir(null) ?: target.cacheDir,
             "screenshots/${name}${if (arabic) "-ar" else ""}.png",
@@ -82,13 +93,20 @@ class ScreenshotTest {
                 LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
                 WikwokTheme(darkTheme = false) {
-                    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                    ) {
                         content()
                     }
                 }
             }
         }
         rule.waitForIdle()
+        repeat(swipes) {
+            rule.onRoot().performTouchInput { swipeUp() }
+            rule.waitForIdle()
+        }
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -322,6 +340,75 @@ class ScreenshotTest {
             onJumpHistory = {}, onScrub = {}, onStepFrame = {}, onTogglePlay = {},
             onToggleLoop = {}, onEncodePreview = {}, onCancelEncoding = {},
             onDismissPreview = {}, onPlayPreviewAudio = {}, onSaveToPack = {},
+        )
+    }
+
+    private fun encodedSample(): EncodedStickerResult {
+        val frames = List(6) { previewBitmap() }
+        return EncodedStickerResult(
+            imageBytes = ByteArray(41_000) { (it % 251).toByte() },
+            imageFileName = "sticker.webp",
+            isAnimated = true,
+            audioResult = EncodedAudioResult(
+                bytes = ByteArray(11_500) { (it % 241).toByte() },
+                codec = AudioCodecType.OPUS,
+                fileName = "sticker.opus",
+            ),
+            actualFps = 15,
+            actualQuality = 82,
+            durationMs = 2_500,
+            tradeOffApplied = false,
+            previewFrames = frames,
+            previewFrameDurationsMs = List(frames.size) { 66 },
+            validationReport = WhatsAppValidator.ValidationReport(emptyList()),
+        )
+    }
+
+    @Test fun exportSheet() = shot("export-sheet") {
+        RealEncodePreviewSheet(
+            encoded = encodedSample(),
+            packs = listOf(pack("p1", "Reactions", "Ziad Yahya", 5)),
+            selectedPackId = "p1",
+            onReplayAudio = {},
+            onConfirmAdd = {},
+            onDismiss = {},
+        )
+    }
+
+    @Test fun exportSheetAr() = shot("export-sheet", arabic = true) {
+        RealEncodePreviewSheet(
+            encoded = encodedSample(),
+            packs = listOf(pack("p1", "Reactions", "Ziad Yahya", 5)),
+            selectedPackId = "p1",
+            onReplayAudio = {},
+            onConfirmAdd = {},
+            onDismiss = {},
+        )
+    }
+
+    @Test fun settingsAbout() = shot("settings-about", swipes = 3) {
+        SettingsScreen(
+            settings = UserSettings(language = AppLanguage.ENGLISH, themeMode = AppThemeMode.SYSTEM),
+            whatsAppStatus = installed,
+            activeCodec = AudioCodecType.OPUS,
+            onLanguageChange = {},
+            onThemeChange = {},
+            onDefaultWhiteStrokeChange = {},
+            onDefaultNormalizeChange = {},
+            onSweepCache = {},
+        )
+    }
+
+    @Test fun settingsAboutAr() = shot("settings-about", arabic = true, swipes = 3) {
+        SettingsScreen(
+            settings = UserSettings(language = AppLanguage.ARABIC, themeMode = AppThemeMode.SYSTEM),
+            whatsAppStatus = installed,
+            activeCodec = AudioCodecType.OPUS,
+            onLanguageChange = {},
+            onThemeChange = {},
+            onDefaultWhiteStrokeChange = {},
+            onDefaultNormalizeChange = {},
+            onSweepCache = {},
         )
     }
 }
