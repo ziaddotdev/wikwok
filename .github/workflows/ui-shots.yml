@@ -62,7 +62,7 @@ jobs:
             adb shell settings put system font_scale 0.9
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n com.ziadev.wikwok/.MainActivity
-            sleep 6
+            sleep 12
             adb exec-out screencap -p > shots/01-studio.png
             adb shell input tap 270 1460
             sleep 3
@@ -79,6 +79,19 @@ jobs:
             adb shell input swipe 360 1200 360 400 300
             sleep 2
             adb exec-out screencap -p > shots/06-settings-bottom.png
+            # Arabic: the language chips sit near the top of the settings screen.
+            adb shell input tap 437 356
+            sleep 3
+            adb exec-out screencap -p > shots/07-settings-ar.png
+            adb shell input tap 90 1460
+            sleep 3
+            adb exec-out screencap -p > shots/08-studio-ar.png
+            adb shell input tap 270 1460
+            sleep 3
+            adb exec-out screencap -p > shots/09-packs-ar.png
+            adb shell input tap 450 1460
+            sleep 3
+            adb exec-out screencap -p > shots/10-audio-ar.png
             ls -l shots
             echo "::notice title=Captured::$(ls shots | wc -l) files: $(ls shots | tr '\n' ' ')"
 
