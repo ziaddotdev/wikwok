@@ -140,9 +140,8 @@ fun SettingsScreen(
 
                 item {
                     SectionCard(title = stringResource(R.string.settings_whatsapp_check)) {
-                        DetailRow(
-                            label = stringResource(R.string.settings_whatsapp_check),
-                            value = when {
+                        Text(
+                            text = when {
                                 !whatsAppStatus.isInstalled -> stringResource(R.string.wa_status_missing)
                                 whatsAppStatus.supportsSoundStickers -> stringResource(R.string.wa_status_ok)
                                 else -> stringResource(
@@ -150,6 +149,8 @@ fun SettingsScreen(
                                     whatsAppStatus.versionName.orEmpty(),
                                 )
                             },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(Space.s))
                         DetailRow(
@@ -183,9 +184,7 @@ fun SettingsScreen(
                 item {
                     SectionCard(title = stringResource(R.string.app_name)) {
                         Text(
-                            text = listOf(stringResource(R.string.app_name), versionName)
-                                .filter { it.isNotBlank() }
-                                .joinToString(" "),
+                            text = versionName,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
