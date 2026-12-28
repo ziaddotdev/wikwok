@@ -34,6 +34,12 @@ object GlFrameProcessor {
 
     private const val TAG = "GlFrameProcessor"
 
+    /**
+     * EGL_OPENGL_ES3_BIT_KHR. Spelled out because android.opengl.EGL14 does not expose it and
+     * the name in EGLExt is not present on every API level this app supports.
+     */
+    private const val ES3_BIT = 0x40
+
     /** Null when the GPU path could not be used, for any reason at all. */
     fun renderFrame(
         source: Bitmap,
@@ -176,7 +182,7 @@ object GlFrameProcessor {
             check(EGL14.eglInitialize(display, version, 0, version, 1)) { "eglInitialize failed" }
 
             val configAttrs = intArrayOf(
-                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES3_BIT_KHR,
+                EGL14.EGL_RENDERABLE_TYPE, ES3_BIT,
                 EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT,
                 EGL14.EGL_RED_SIZE, 8,
                 EGL14.EGL_GREEN_SIZE, 8,
