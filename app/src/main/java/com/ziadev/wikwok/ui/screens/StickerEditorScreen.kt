@@ -274,6 +274,15 @@ fun StickerEditorScreen(
                     },
                 )
 
+                // Where the playhead sits, in time, right under the picture
+                Text(
+                    text = clockOf(state.playheadMs - state.current.startMs) +
+                        " / " + clockOf(state.selectedDurationMs),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+
                 // Transport row: Prev frame | Play/Pause | Next frame | Loop
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1148,4 +1157,13 @@ private fun StickerEditorEmptyPreview() {
             onSaveToPack = {},
         )
     }
+}
+
+/** m:ss.d, the shape a person reads a playhead in. */
+private fun clockOf(ms: Long): String {
+    val clamped = ms.coerceAtLeast(0L)
+    val minutes = clamped / 60_000L
+    val seconds = (clamped % 60_000L) / 1000L
+    val tenths = (clamped % 1000L) / 100L
+    return "%d:%02d.%d".format(minutes, seconds, tenths)
 }
