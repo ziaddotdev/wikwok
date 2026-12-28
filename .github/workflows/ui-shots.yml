@@ -63,6 +63,7 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n com.ziadev.wikwok/.MainActivity
             sleep 12
+            echo "::notice title=Focus::$(adb shell dumpsys window | grep -E 'mCurrentFocus' | head -1 | tr -s ' ')"
             adb exec-out screencap -p > shots/01-studio.png
             adb shell input tap 270 1460
             sleep 3
@@ -76,22 +77,30 @@ jobs:
             adb shell input swipe 360 1200 360 400 300
             sleep 2
             adb exec-out screencap -p > shots/05-settings-about.png
-            adb shell input swipe 360 1200 360 400 300
+            # Back to the top, then switch the app to Arabic and photograph the same screens.
+            adb shell input swipe 360 400 360 1200 300
+            sleep 1
+            adb shell input swipe 360 400 360 1200 300
             sleep 2
-            adb exec-out screencap -p > shots/06-settings-bottom.png
-            # Arabic: the language chips sit near the top of the settings screen.
             adb shell input tap 437 356
+            sleep 4
+            echo "::notice title=Focus-ar::$(adb shell dumpsys window | grep -E 'mCurrentFocus' | head -1 | tr -s ' ')"
+            adb exec-out screencap -p > shots/06-settings-ar.png
+            adb shell input tap 630 1460
             sleep 3
-            adb exec-out screencap -p > shots/07-settings-ar.png
-            adb shell input tap 90 1460
-            sleep 3
-            adb exec-out screencap -p > shots/08-studio-ar.png
-            adb shell input tap 270 1460
-            sleep 3
-            adb exec-out screencap -p > shots/09-packs-ar.png
+            adb exec-out screencap -p > shots/07-studio-ar.png
             adb shell input tap 450 1460
             sleep 3
-            adb exec-out screencap -p > shots/10-audio-ar.png
+            adb exec-out screencap -p > shots/08-packs-ar.png
+            adb shell input tap 270 1460
+            sleep 3
+            adb exec-out screencap -p > shots/09-audio-ar.png
+            adb shell input tap 90 1460
+            sleep 3
+            adb exec-out screencap -p > shots/10-settings-ar.png
+            adb shell input swipe 360 1200 360 400 300
+            sleep 2
+            adb exec-out screencap -p > shots/11-settings-about-ar.png
             ls -l shots
             echo "::notice title=Captured::$(ls shots | wc -l) files: $(ls shots | tr '\n' ' ')"
 
