@@ -176,7 +176,7 @@ object GlFrameProcessor {
             check(EGL14.eglInitialize(display, version, 0, version, 1)) { "eglInitialize failed" }
 
             val configAttrs = intArrayOf(
-                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES3_BIT,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES3_BIT_KHR,
                 EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT,
                 EGL14.EGL_RED_SIZE, 8,
                 EGL14.EGL_GREEN_SIZE, 8,
@@ -247,7 +247,6 @@ object GlFrameProcessor {
                             val step = GLES30.glGetUniformLocation(program, "uStep")
                             GLES30.glUniform2f(step, 1f / outputSize, 1f / outputSize)
                         },
-                        clearWhite = true,
                     )
                     if (input != art) GLES30.glDeleteTextures(1, intArrayOf(input), 0)
                     input = next
@@ -293,8 +292,7 @@ object GlFrameProcessor {
             inputTex: Int,
             quad: FloatArray,
             size: Int,
-            uniforms: (Int) -> Unit = {},
-            clearWhite: Boolean = false,
+            uniforms: ((Int) -> Unit)? = null,
         ): Int {
             val target = IntArray(1)
             GLES30.glGenTextures(1, target, 0)
@@ -324,13 +322,10 @@ object GlFrameProcessor {
             GLES30.glDisable(GLES30.GL_BLEND)
             GLES30.glClearColor(0f, 0f, 0f, 0f)
             GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
-            if (clearWhite) {
-                GLES30.glClearColor(0f, 0f, 0f, 0f)
-            }
             GLES30.glEnable(GLES30.GL_BLEND)
             GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA)
 
-            uniforms(program)
+            uniforms?.invoke(program)
             drawTextured(program, inputTex, quad, size)
 
             GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
