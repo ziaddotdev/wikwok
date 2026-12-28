@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
+import android.os.Build
 import android.net.Uri
 import com.ziadev.wikwok.validation.WhatsAppSpecs
 import com.ziadev.wikwok.validation.WhatsAppValidator
@@ -58,6 +59,58 @@ data class EncodedStickerResult(
 object StickerEncoder {
 
     /**
+     * The most pixels a decoded video frame is ever allowed to have on its longest side.
+     *
+     * A sticker is 512x512. Decoding a 1080p or 4K source at its native size to throw almost all
+     * of it away costs seconds on a mid-range phone and allocates 8 MB to 33 MB per frame. Ask the
+     * retriever to scale while it decodes instead (API 27+), which is the same picture for a
+     * fraction of the work.
+     */
+    private const val ENCODE_FRAME_MAX_PX = 1024
+    private const val THUMB_FRAME_MAX_PX = 192
+
+    /** Video width and height, or null when the retriever cannot tell. */
+    private fun MediaMetadataRetriever.videoSizePx(): Pair<Int, Int>? {
+        val w = extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()
+        val h = extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull()
+        if (w == null || h == null || w <= 0 || h <= 0) return null
+        return w to h
+    }
+
+    /** Source size scaled down so its longest side is at most [maxPx]. Never scales up. */
+    private fun targetSize(srcW: Int, srcH: Int, maxPx: Int): Pair<Int, Int> {
+        val longest = max(srcW, srcH)
+        if (longest <= maxPx) return srcW to srcH
+        val scale = maxPx.toFloat() / longest
+        return max(1, (srcW * scale).roundToInt()) to max(1, (srcH * scale).roundToInt())
+    }
+
+    /**
+     * One video frame at [timeUs], already scaled to fit [maxPx] while decoding where the platform
+     * allows it, so the full-size bitmap never exists.
+     */
+    private fun MediaMetadataRetriever.frameAt(
+        timeUs: Long,
+        maxPx: Int,
+        syncOnly: Boolean = false,
+    ): Bitmap? {
+        val size = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) videoSizePx() else null
+        if (size != null) {
+            val (w, h) = targetSize(size.first, size.second, maxPx)
+            val scaled = runCatching {
+                if (syncOnly) {
+                    getScaledFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, w, h)
+                } else {
+                    getScaledFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST, w, h)
+                }
+            }.getOrNull()
+            if (scaled != null) return scaled
+        }
+        return getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
+            ?: getFrameAtTime(timeUs)
+    }
+
+    /**
      * Extracts timeline filmstrip thumbnails for video editor scrubbing.
      */
     suspend fun extractFilmstrip(
@@ -76,8 +129,7 @@ object StickerEncoder {
             for (i in 0 until frameCount) {
                 coroutineContext.ensureActive()
                 val timeUs = ((i.toLong() * durationMs) / max(1, frameCount - 1).coerceAtLeast(1)) * 1000L
-                val raw = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
-                    ?: retriever.getFrameAtTime(timeUs)
+                val raw = retriever.frameAt(timeUs, THUMB_FRAME_MAX_PX)
                 if (raw != null) {
                     val scale = thumbHeight.toFloat() / raw.height.coerceAtLeast(1)
                     val w = (raw.width * scale).toInt().coerceAtLeast(24)
@@ -101,8 +153,7 @@ object StickerEncoder {
             val retriever = MediaMetadataRetriever()
             try {
                 retriever.setDataSource(context, uri)
-                retriever.getFrameAtTime(timeMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
-                    ?: retriever.getFrameAtTime(timeMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                retriever.frameAt(timeMs * 1000L, ENCODE_FRAME_MAX_PX, syncOnly = true)
             } catch (_: Throwable) {
                 null
             } finally {
@@ -326,8 +377,7 @@ object StickerEncoder {
                     for (i in 0 until frameCount) {
                         coroutineContext.ensureActive()
                         val tMs = spec.startMs + (i * durationMs) / frameCount
-                        val raw = retriever.getFrameAtTime(tMs * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
-                            ?: retriever.getFrameAtTime(tMs * 1000L)
+                        val raw = retriever.frameAt(tMs * 1000L, ENCODE_FRAME_MAX_PX)
                         if (raw != null) {
                             val norm = i.toFloat() / max(1, frameCount - 1)
                             renderedList.add(StickerFrameProcessor.renderFrame(raw, spec.transform, norm))
