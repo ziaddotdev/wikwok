@@ -157,7 +157,7 @@ private fun SegmentRow(
 }
 
 /** m:ss, the way a phone shows a clip length. */
-internal fun formatClock(ms: Long): String {
+private fun formatClock(ms: Long): String {
     val totalSeconds = (ms / 1000L).coerceAtLeast(0L)
     val minutes = totalSeconds / 60L
     val seconds = totalSeconds % 60L
