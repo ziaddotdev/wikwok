@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   screens:
@@ -66,3 +66,17 @@ jobs:
           name: wikwok-screenshots
           path: screenshots/**
           if-no-files-found: warn
+
+      # Artifacts need a token to download. A branch does not: the pictures land in the repo
+      # under a throwaway branch that is force-replaced on every run, so they can just be read.
+      - name: Publish the pictures to a branch
+        if: always()
+        run: |
+          if [ ! -d screenshots ]; then echo "no screenshots directory"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan screenshots-assets
+          git rm -r --cached . -q || true
+          git add -f screenshots
+          git commit -m "screenshots: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f origin screenshots-assets
