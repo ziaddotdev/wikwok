@@ -58,7 +58,11 @@ jobs:
             chmod +x gradlew
             set -o pipefail
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ziadev.wikwok.ScreenshotTest --no-daemon --stacktrace 2>&1 | tee screens.log
-            adb pull /sdcard/Android/data/com.ziadev.wikwok/files/screenshots ./screenshots
+            adb shell ls -R /sdcard/Android/data/com.ziadev.wikwok/files || true
+            adb pull /sdcard/Android/data/com.ziadev.wikwok/files ./captured || true
+            mkdir -p screenshots
+            find captured -name '*.png' -exec cp {} screenshots/ \; || true
+            ls -l screenshots || true
 
       - name: Say what failed
         if: failure()
@@ -101,7 +105,8 @@ jobs:
       - name: Publish the pictures to a branch
         if: always()
         run: |
-          if [ ! -d screenshots ]; then echo "no screenshots directory"; exit 0; fi
+          if [ ! -d screenshots ]; then echo "::error::no screenshots directory"; exit 0; fi
+          for f in screenshots/*.png; do [ -e "$f" ] && echo "::notice title=Captured::$(basename "$f") $(stat -c%s "$f") bytes"; done
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout --orphan screenshots-assets
