@@ -56,8 +56,37 @@ jobs:
             adb shell wm density 320
             adb shell settings put system font_scale 0.9
             chmod +x gradlew
-            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ziadev.wikwok.ScreenshotTest --no-daemon --stacktrace
+            set -o pipefail
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.ziadev.wikwok.ScreenshotTest --no-daemon --stacktrace 2>&1 | tee screens.log
             adb pull /sdcard/Android/data/com.ziadev.wikwok/files/screenshots ./screenshots
+
+      - name: Say what failed
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          seen = 0
+          for path in ["screens.log"] + glob.glob("app/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              try:
+                  lines = open(path, errors="ignore").read().splitlines()
+              except FileNotFoundError:
+                  continue
+              for line in lines:
+                  if line.startswith("e: ") or "error:" in line:
+                      print(("::error title=Compile error::%s" % line.strip())[:900])
+                      seen += 1
+                      if seen > 30:
+                          raise SystemExit(0)
+          for path in glob.glob("app/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for bad in list(case.findall("failure")) + list(case.findall("error")):
+                      seen += 1
+                      name = "%s.%s" % (case.get("classname"), case.get("name"))
+                      text = (bad.get("message") or bad.text or "no message").strip().splitlines()
+                      print(("::error title=Failing test::%s - %s" % (name, text[0] if text else ""))[:900])
+          if seen == 0:
+              print("::error::Nothing captured; the failure is in the emulator or adb pull step.")
+          PY
 
       - name: Screenshots
         if: always()
